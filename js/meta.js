@@ -1030,7 +1030,7 @@ function wardrobeHTML(){
   }
   const canPrev = !!(DL.art && DL.art.drawWalker);
   return sheet('Wardrobe', '<div class="m-wardtop">' + (canPrev ? '<div class="m-prev"><canvas class="m-walker" width="24" height="24" aria-hidden="true"></canvas></div>' : '') +
-    '<p class="m-note m-lead">New things arrive with each rank. What they are stays a surprise until then.</p></div>' +
+    '<p class="m-note m-lead">Unlocked at each rank.</p></div>' +
     group('cloak', 'CLOAKS', items('cloak')) + group('lantern', 'LANTERNS', items('lantern')) +
     group('biome', 'DEEP WOOD WEATHER', DEEP_BIOMES.map(biomeInfo)) + forms, 'm-sheet-ward');
 }
