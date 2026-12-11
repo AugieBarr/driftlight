@@ -40,6 +40,7 @@ After a Long Walk the game fits four numbers to your accuracy and mean reaction 
 
 One walk is 60 forks, which pins these numbers loosely. The game pools your last five walks (300 forks) and calls the pooled reading settled only at five. Your shadow is a simulated walker that uses the pooled numbers.
 
+A check on simulated walkers with known numbers (36 parameter sets, 40 repeats each, run on 11 December 2026): one walk put the walker in the right one of the nine creature profiles 56 percent of the time, and five pooled walks 70 percent.
 ## How it differs from the lab version
 
 Lab studies of this task use 800 to 2,800 trials per person and 100 to 200 per fitted condition. Driftlight collects 60 per walk. Treat a single walk as a sketch.
