@@ -2,9 +2,11 @@
 
 Driftlight is a browser game built on a standard decision-science experiment. You play it, it fits a drift-diffusion model to your choices and reaction times, and then you race a shadow that decides the way your model says you do.
 
+**Play it: https://augiebarr.github.io/driftlight/**
+
 ![A pixel-art valley with a swarm of lights above a fork in a path](thumb.jpg)
 
-## Run it
+## Run it locally
 
 The game is plain HTML, CSS and JavaScript. It has no build step and no dependencies.
 
