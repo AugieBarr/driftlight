@@ -52,9 +52,9 @@ Lab studies of this task use 800 to 2,800 trials per person and 100 to 200 per f
 |---|---|---|
 | Trials per person | 800 to 2,800 | 60 per walk; 300 in the pooled reading |
 | Practice | 240 to 400 trials | 5 teaching forks, first walk only |
-| Order of conditions | Counterbalanced or interleaved | First walk fixed; later walks cycle through both orders |
+| Order of conditions | Counterbalanced or interleaved | Fixed: the quiet wood, then the chase |
 | Speed pressure | A fixed cue or deadline | A pursuer whose distance depends on your own answers |
-| Pay | Flat | Streak multipliers on some walks, flat pay on others; the record says which |
+| Pay | Flat | Streak multipliers: right turns in a row pay more |
 | Timing | Lab hardware | Any browser; expect tens of milliseconds of added, device-specific delay |
 | Fit | Often full reaction-time distributions | Mean reaction time and accuracy per condition |
 

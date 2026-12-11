@@ -13,8 +13,8 @@ Your export is plain text, one JSON object per line. Each run is one `run` line,
 | `mode` | text | `"walk"` (the Long Walk), `"deep"` (the Deep Wood) or `"daily"` (Today's Path). |
 | `seed` | whole number | The run's random seed. On Today's Path it is the same for everyone that day. |
 | `practice` | true or false | True for a repeat of Today's Path after the first try of the day. |
-| `order` | text or null | On a Long Walk, which wood came first: `"calm-first"` or `"chase-first"`. Null in the other modes (2.3 and later). |
-| `pay` | text or null | On a Long Walk, how right turns were paid: `"streak"` (a longer streak pays more) or `"flat"` (every right turn pays 2.5 times the base, and a streak adds nothing). Null in the other modes (2.3 and later). |
+| `order` | text or null | On a Long Walk, which wood came first: `"calm-first"` or `"chase-first"`. Null in the other modes (2.3 and later). Since late 2.4 every walk is `"calm-first"`. |
+| `pay` | text or null | On a Long Walk, how right turns were paid: `"streak"` (a longer streak pays more) or `"flat"` (every right turn pays 2.5 times the base, and a streak adds nothing). Null in the other modes (2.3 and later). Since late 2.4 every walk is `"streak"`. |
 | `W`, `H`, `S`, `dpr` | numbers | Game picture width and height in its own pixels, screen pixels per game pixel, and the device pixel ratio. |
 | `hz` | whole number or null | Screen refresh rate measured before the run, in frames per second. |
 | `R`, `ndots`, `st` | numbers | The swarm: its radius in game pixels, the number of lights, and how far a light moves per step in game pixels. |

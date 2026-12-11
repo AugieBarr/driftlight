@@ -649,9 +649,9 @@ function readingOf(v){
 }
 function kindOf(v){ return (isObj(v) && typeof v.order === 'string' && typeof v.pay === 'string' && has(WALK_ORDER, v.order) && has(WALK_PAY, v.pay)) ? { order:v.order, pay:v.pay } : null; }
 /* the walk that would start now; null on a first walk, or when the game does not say */
-function nextKind(){ try{ if(gameFn('nextWalk')){ const w = DL.game.nextWalk(); if(isObj(w) && w.first !== true) return kindOf(w); } }catch(e){} return null; }
+function nextKind(){ try{ if(gameFn('nextWalk')){ const w = DL.game.nextWalk(); if(isObj(w) && w.first !== true && w.fixed !== true) return kindOf(w); } }catch(e){} return null; }
 /* what a run:end payload adds in 2.3, kept with the summary */
-function extras(e){ const id = runId(e.id); return { id, out:isOut(id) === true, recorded:e.recorded !== false, reading:e.mode === 'walk' ? readingOf(e.reading) : null, kind:e.mode === 'walk' ? kindOf(e) : null }; }
+function extras(e){ const id = runId(e.id); return { id, out:isOut(id) === true, recorded:e.recorded !== false, reading:e.mode === 'walk' ? readingOf(e.reading) : null, kind:(e.mode === 'walk' && e.fixed !== true) ? kindOf(e) : null }; }
 function dayText(day, hour){
   if(!day) return '';
   let s = day === today() ? 'Today' : (MONTHS[+day.slice(5, 7) - 1] || '') + ' ' + (+day.slice(8, 10));

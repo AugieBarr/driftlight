@@ -20,8 +20,9 @@ or the other. Four numbers describe a player:
     share of right turns  = 1 / (1 + exp(-2 * A * k * c))
     mean time to answer   = tR + (A / (k * c)) * tanh(A * k * c)
 
-Since game version 2.3 a walk can start with either wood ("order") and can pay by streak or
-flat ("pay"). When your file holds both kinds, the script also shows them side by side.
+Walks from game version 2.3 and early 2.4 could start with either wood ("order") and could pay
+by streak or flat ("pay"). Every walk now starts with the quiet wood and pays by streak. When
+your file holds both kinds, the script also shows them side by side.
 Forks that went by while you were away (flagged "idle") are never used.
 """
 import json

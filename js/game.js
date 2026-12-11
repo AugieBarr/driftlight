@@ -124,15 +124,13 @@ function lastFit(){
 }
 /* After the first, a Long Walk is one of four kinds: which wood comes first, by how right turns are paid. Each
    player meets all four in every four counted walks, in a shuffled order kept in the save. */
-const KINDS = [['calm-first', 'streak'], ['calm-first', 'flat'], ['chase-first', 'streak'], ['chase-first', 'flat']];
+/* Every Long Walk has one shape: the meadow on a player's first walk, then the quiet wood, then the hollow, with
+   streak pay. Until late in 2.4 later walks cycled through both orders and both pay rules; with no data being
+   collected across players there was nothing to balance, so the cycle was removed. The record still writes
+   order and pay on every run, so older walks stay readable. start() still takes opts.order and opts.pay for testing. */
 function nextWalk(){
-  const s = DL.save.get(), walks = s.runs.filter(r => r.mode === 'walk');
-  if(!walks.length) return { first: true, order: 'calm-first', pay: 'streak' };
-  const done = walks.filter(r => r.ord && !r.first).length, cyc = Math.floor(done / 4);
-  let plan = s.settings.plan;
-  if(!plan || plan.c !== cyc || !Array.isArray(plan.p) || plan.p.length !== 4){ plan = { c: cyc, p: DL.shuffle([0, 1, 2, 3]) }; DL.save.update(v => { v.settings.plan = plan; }); }
-  const k = KINDS[plan.p[done % 4]] || KINDS[0];
-  return { first: false, order: k[0], pay: k[1] };
+  const first = !DL.save.get().runs.some(r => r.mode === 'walk');
+  return { first, order: 'calm-first', pay: 'streak', fixed: true };
 }
 /* Leaving a run out: it keeps its lights and missions, and is skipped by the reading, the shadow and the record. */
 function saveRun(id){ return DL.save.get().runs.find(r => r.id === id) || null; }
@@ -222,7 +220,7 @@ function start(mode, opts){
   const stages = mode === 'walk' ? ((firstWalk || opts.teach) ? ['learn'] : []).concat(kind.order === 'chase-first' ? ['chase', 'calm'] : ['calm', 'chase']) : [mode];
   const recorded = !opts.quiet && !!DL.trace && (!DL.trace.enabled || DL.trace.enabled());
   let id = null; try{ id = DL.trace && DL.trace.newId ? DL.trace.newId() : null; }catch(e){} if(!id) id = Math.random().toString(36).slice(2, 12);
-  RUN = { id, recorded, order: kind ? kind.order : null, pay: kind ? kind.pay : null, firstWalk: !!(kind && kind.first), idleN: 0, idleSnap: null,
+  RUN = { id, recorded, order: kind ? kind.order : null, pay: kind ? kind.pay : null, firstWalk: !!(kind && kind.first), fixed: !(opts.order || opts.pay), idleN: 0, idleSnap: null,
           mode, seed, practice, quiet: !!opts.quiet, stages, si: -1, score: 0, forks: 0, right: 0, streak: 0, bestStreak: 0, maxMult: 1, lastM: 1,
           flamesLost: 0, caught: 0, fastRight: 0, hardRight: 0, calmWrong: 0, perfectCalm: false, t0: performance.now(), trials: [], grid: [],
           prevBest: bestOf(mode), bestFlag: false, rng: DL.rng(seed), early: 0, coreWrong: 0, lowAt: null, phx: false, shadow: null };
@@ -298,7 +296,7 @@ function beginStage(id){
   emit('stage:start', { mode: RUN.mode, stage: id, forks: S.total });
   if(!RUN.quiet && (DL.save.get().settings.seen || {})[id] && RUN.forks === 0 && id !== 'learn') pop(stageName(id), .5, .2, 'big');
   /* Say how tonight pays, once, as the first of the two woods begins. */
-  if(!RUN.quiet && RUN.mode === 'walk' && !RUN.firstWalk && !RUN.payTold && (id === 'calm' || id === 'chase')){ RUN.payTold = true; pop(RUN.pay === 'flat' ? 'STEADY LIGHTS TONIGHT' : 'STREAKS COUNT TONIGHT', .5, .32); }
+  if(!RUN.quiet && RUN.mode === 'walk' && !RUN.fixed && !RUN.firstWalk && !RUN.payTold && (id === 'calm' || id === 'chase')){ RUN.payTold = true; pop(RUN.pay === 'flat' ? 'STEADY LIGHTS TONIGHT' : 'STREAKS COUNT TONIGHT', .5, .32); }
   nextTrial(true);
 }
 function nextTrial(first){
@@ -439,7 +437,7 @@ function conclude(){
   const legend = r.practice ? null : dragonEarned(r) ? 'DRAGON' : (r.mode === 'deep' && r.phx) ? 'PHOENIX' : null;
   const sh = r.shadow, shadow = sh ? { who: sh.who, form: sh.form, guide: sh.guide, matched: sh.who === 'guide' && r.mode === 'walk' ? (beast ? beast === sh.guide : null) : null, score: sh.score, beat: r.score > sh.score, fell: sh.fell } : null;
   const cells = r.mode === 'walk' ? DL.model.pack(DL.model.cellsOf(r.trials)) : null;
-  const result = { id: r.id, recorded: !!r.recorded, order: r.order, pay: r.pay, reading: null, mode: r.mode, seed: r.seed, practice: r.practice, completed: !!r.completed, score: r.score, forks: r.forks, right: r.right, bestStreak: r.bestStreak, maxMult: r.maxMult,
+  const result = { id: r.id, recorded: !!r.recorded, order: r.order, pay: r.pay, fixed: !!r.fixed, reading: null, mode: r.mode, seed: r.seed, practice: r.practice, completed: !!r.completed, score: r.score, forks: r.forks, right: r.right, bestStreak: r.bestStreak, maxMult: r.maxMult,
     flamesLost: r.flamesLost, caught: r.caught, fastRight: r.fastRight, hardRight: r.hardRight, perfectCalm: r.perfectCalm, durationS: Math.round((performance.now() - r.t0) / 100) / 10,
     fit: fit ? { k: +fit.k.toFixed(3), A1: +fit.A1.toFixed(3), A2: +fit.A2.toFixed(3), tR: +fit.tR.toFixed(3) } : null, beast, legend, shadow, prevBest: r.prevBest, grid: r.grid.slice() };
   lastResult = result; G.mode = 'done'; G.phase = 'idle';
