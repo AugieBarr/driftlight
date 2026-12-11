@@ -201,6 +201,8 @@ h3{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margi
 .controls{position:absolute;left:14px;right:14px;bottom:14px;margin:0;display:flex;gap:0;justify-content:space-between;align-items:flex-end;pointer-events:none}
 .controls .dir{pointer-events:auto;width:min(31%,240px);background:rgba(255,248,230,.9)}
 #screen.menu .hud,#screen.menu .controls{visibility:hidden}
+/* the opening and the dawn are watched, not played: the score bar and the answer buttons step aside */
+#screen.cine .hud,#screen.cine .controls{visibility:hidden}
 #screen:not(.menu) #toasts{top:var(--hudh,56px)}
 @media (max-width:560px){
   .hud{padding:5px 10px 6px}

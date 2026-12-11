@@ -230,14 +230,45 @@ function start(mode, opts){
   if(!sp && !opts.quiet){ const si = shadowInfo(); if(si.who !== 'off'){ sp = { k: si.k, A1: si.A1, A2: si.A2, tR: si.tR }; swho = si.who; sform = si.form; sguide = si.who === 'guide' ? si.guide : null; } }
   if(sp) RUN.shadow = { who: swho, form: sform, guide: sguide, p: { k: sp.k, A1: sp.A1, A2: sp.A2, tR: sp.tR }, score: 0, shown: 0, streak: 0, right: 0, forks: 0, flames: 3, out: false, fell: null, told: false, dir: 0, rnd: DL.rng((seed ^ 0x5bd1e995) >>> 0) };
   demoBtn(0); G.att = 0;
-  S = null; cur = null; lastResult = null; parts = []; G.dawn = 0; G.flash = 0; G.shake = 0; G.fever = false; G.fly = null; G.shFlare = 0;
+  S = null; cur = null; lastResult = null; parts = []; G.dawn = 0; G.flash = 0; G.shake = 0; G.fever = false; G.fly = null; G.glimpse = null; G.shFlare = 0; setCine(false);
   $('#pops').innerHTML = ''; hideCard();
   try{ if(DL.meta) DL.meta.hide(); }catch(e){}
   if(!RUN.quiet && DL.trace) DL.trace.begin({ mode, seed, practice, order: RUN.order, pay: RUN.pay, W, H, S: Math.round(($('#screen').clientWidth || W) / W), dpr: +(window.devicePixelRatio || 1).toFixed(2), hz: hzN > 20 ? Math.round(hzN / hzSum) : null, R, ndots: dots.length, st: +Math.max(1.6, R * .045).toFixed(3), stepMs: STEP * 1000, respawn: .04, gen: 'dots/1', device: coarse() ? 'touch' : 'desktop', touch: ('ontouchstart' in window), reduced: !!reduce, sound: !save.settings.muted, shadow: RUN.shadow ? Object.assign({ who: RUN.shadow.who, form: RUN.shadow.form, guide: RUN.shadow.guide }, RUN.shadow.p) : null }, RUN.id);
   emit('run:start', { mode, seed, practice });
   if(!RUN.quiet) sfx('start');
-  nextStage();
+  if(!RUN.quiet && !reduce && mode === 'walk' && (opts.intro || !(save.settings.seen || {}).intro)) beginIntro(nextStage); else nextStage();
 }
+/* ---------- the opening: a dragon overhead, a start, and a run up the path toward the hollow ----------
+   Played once, before a player's first Long Walk from this version on, and again on request from How to Play.
+   It runs before the first stage begins, so no fork is on screen and nothing in it is timed or recorded.
+   Any key or tap skips it. With reduced motion it is not shown at all. */
+const INTRO_S = 3.9, GLIMPSE_S = 1;
+let introAfter = null;
+function setCine(on){ try{ $('#screen').classList.toggle('cine', !!on); }catch(e){} }
+function beginIntro(after){
+  introAfter = after; G.mode = 'intro'; G.phase = 'idle'; G.it = 0; G.fade = 1; G.ok = null; G.chosen = 0; G.imove = true; G.ibang = 0; G.idust = 0; G.fly = null; G.glimpse = null;
+  G.tx = cx; G.ty = H + 12; enableBtns(false); hideCard(); $('#pops').innerHTML = ''; parts = []; setCine(true);
+  scene = null; mkScene('meadow', 0); music('meadow'); $('#stage-name').textContent = ''; $('#pips').innerHTML = '';
+}
+function endIntro(){
+  if(G.mode !== 'intro') return; const f = introAfter; introAfter = null; setCine(false); G.fly = null; G.imove = false; G.fade = 0; G.mode = 'card'; parts = [];
+  try{ DL.save.update(s => { s.settings.seen = Object.assign({}, s.settings.seen, { intro: true }); }); }catch(e){}
+  if(f) f();
+}
+function skipIntro(){ if(G.mode === 'intro' && G.it > .45) G.it = Math.max(G.it, INTRO_S - .3); }
+function stepIntro(dt){
+  G.it += dt; const t = G.it, y0 = ty0, yRun = forkY + 3, tRun = 1.75, tOut = INTRO_S - .3;
+  G.fade = t < .3 ? 1 - t / .3 : t > tOut ? clamp((t - tOut) / .3, 0, 1) : 0;
+  if(t > .2 && !G.fly && t < 1) G.fly = { id: 'DRAGON', t: 0, a: 1, s: tOut - .3 };
+  if(t < 1.05){ G.imove = true; G.walk += dt * 7; G.ty = lerp(H + 12, y0, t / 1.05); }                          /* strolls in */
+  else if(t < tRun){ G.imove = false; const u = (t - 1.05) / (tRun - 1.05); G.ty = y0 - Math.sin(Math.min(1, u / .55) * Math.PI) * 8;   /* sees it: a jump */
+    if(!G.ibang){ G.ibang = 1; pop('A DRAGON!', .5, .24, 'best'); sfx('newBest');
+      for(let i = 0; i < 12; i++){ const a = -Math.PI * (i + .5) / 12; parts.push({ k: 'i', x: cx + Math.cos(a) * 8, y: y0 - 14 + Math.sin(a) * 6, vx: Math.cos(a) * 52, vy: Math.sin(a) * 52, t: 0, d: .5 }); } } }
+  else if(t < tOut){ G.imove = true; G.walk += dt * 22; const u = clamp((t - tRun) / (tOut - tRun), 0, 1); G.ty = lerp(y0, yRun, u * u * (3 - 2 * u));   /* and runs after it */
+    G.idust -= dt; if(G.idust <= 0){ G.idust = .07; parts.push({ k: 'd', x: cx + (rnd() - .5) * 6, y: G.ty + 1, vx: (rnd() - .5) * 16, vy: 12 + rnd() * 12, t: 0, d: .32 }); } }
+  if(t >= INTRO_S) endIntro();
+}
+function playIntro(){ if(G.mode !== 'hub' || reduce) return false; try{ if(DL.meta) DL.meta.hide(); }catch(e){} demoBtn(0); G.att = 0; beginIntro(hub); return true; }
 function coarse(){ try{ return matchMedia('(pointer: coarse)').matches; }catch(e){ return false; } }
 function stageBiome(id){
   if(ST[id].biome) return ST[id].biome;
@@ -329,6 +360,9 @@ function resolve(o){
     if(cur.c <= .1) RUN.hardRight++;
     RUN.score += pts; pop('+' + pts, sidex, .5); catchFx(pts); sfx('right', { streak: RUN.streak });
     setMult();
+    /* Eight right in a row: the dragon crosses low, once a run. It starts as the answer lands and lasts one second; the next
+       swarm cannot appear for at least 1.04 s (the walk-off, two fades and the wait), so it is never on screen during a fork. */
+    if(RUN.streak === 8 && !RUN.glimpsed && !RUN.quiet && !reduce && id !== 'learn'){ RUN.glimpsed = true; G.glimpse = { t: 0 }; pop('THE DRAGON IS NEAR', .5, .2, 'best'); }
   } else {
     RUN.streak = 0; G.shake = reduce ? 0 : .22; splashFx(o.choice || cur.dir); sfx(o.outcome === 'timeout' ? 'timeout' : 'wrong');
     setMult();
@@ -399,6 +433,7 @@ function finishRun(completed){
 }
 function dragonEarned(r){ return r.mode === 'walk' && !!r.completed && r.coreWrong <= DRG && r.caught === 0 && r.trials.length >= 60; }
 function conclude(){
+  setCine(false);
   const r = RUN; let fit = null, beast = null;
   if(r.mode === 'walk'){ fit = DL.model.fit(r.trials); if(fit) beast = DL.model.beastOf(fit); }
   const legend = r.practice ? null : dragonEarned(r) ? 'DRAGON' : (r.mode === 'deep' && r.phx) ? 'PHOENIX' : null;
@@ -424,7 +459,7 @@ function conclude(){
 function hubBiome(){ const h = new Date().getHours(); return h >= 5 && h < 7 ? 'dawn' : h < 16 && h >= 7 ? 'meadow' : h < 20 && h >= 16 ? 'wood' : 'hollow'; }
 function hub(){
   endTraceEarly();
-  RUN = null; S = null; cur = null; drnd = Math.random; G.paused = false; G.mode = 'hub'; G.phase = 'idle'; G.fade = 0; G.ok = null; G.chosen = 0; G.dawn = 0; G.tx = cx; G.ty = ty0; G.fever = false; G.titleT = 0; G.att = 0; G.fly = null; G.hubFly = 5; G.shFlare = 0;
+  RUN = null; S = null; cur = null; drnd = Math.random; G.paused = false; G.mode = 'hub'; G.phase = 'idle'; G.fade = 0; G.ok = null; G.chosen = 0; G.dawn = 0; G.tx = cx; G.ty = ty0; G.fever = false; G.titleT = 0; G.att = 0; G.fly = null; G.glimpse = null; G.hubFly = 5; G.shFlare = 0; setCine(false);
   hideCard(); enableBtns(false); $('#stage-name').textContent = 'DRIFTLIGHT'; $('#pips').innerHTML = ''; $('#sub').textContent = ''; $('#timer').style.width = '0';
   scene = null; mkScene(hubBiome(), .3); initDots(); hud(); music('title'); intensity(0);
   let shown = false; try{ if(DL.meta && DL.meta.showHub){ DL.meta.showHub(); shown = true; } }catch(e){ try{ console.error('[driftlight] hub', e); }catch(_){} }
@@ -478,10 +513,12 @@ function frame(ms){ const now = ms / 1000; const raw = now - last || .016; const
 function update(dt, ms){
   if(G.shake > 0) G.shake = Math.max(0, G.shake - dt);
   if(G.flash > 0) G.flash = Math.max(0, G.flash - dt);
-  for(const p of parts){ p.t += dt; if(p.k === 's'){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; } }
+  for(const p of parts){ p.t += dt; if(p.k === 's'){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; } else if(p.k === 'i' || p.k === 'd'){ p.x += p.vx * dt; p.y += p.vy * dt; } }
   if(parts.length) parts = parts.filter(p => p.t < p.d);
   let c = 0, dir = 1, live = false;
-  if(G.fly){ G.fly.t += dt; if(G.fly.t > FLY_S) G.fly = null; }
+  if(G.fly){ G.fly.t += dt; if(G.fly.t > (G.fly.s || FLY_S)) G.fly = null; }
+  if(G.glimpse){ G.glimpse.t += dt; if(G.glimpse.t > GLIMPSE_S) G.glimpse = null; }
+  if(G.mode === 'intro'){ stepIntro(dt); return; }
   if(G.shFlare > 0) G.shFlare = Math.max(0, G.shFlare - dt * 1.5);
   if(G.mode === 'hub' || G.mode === 'boot'){
     /* The title plays itself: the swarm drifts, the walker takes the lit path, the scene resets the other way. */
@@ -528,7 +565,7 @@ function update(dt, ms){
       if(G.pt >= d){ if(S.ending){ finishRun(false); } else { G.phase = 'out'; G.pt = 0; } } } break;
     case 'caught': if(G.pt >= .8){ if(S.ending) finishRun(false); else { G.phase = 'out'; G.pt = 0; } } break;
     case 'out': G.fade = Math.min(1, G.pt / .16); if(G.pt >= .16) nextTrial(false); break;
-    case 'dusk': G.fade = Math.min(1, G.pt / .35); if(G.pt >= .35){ scene = null; mkScene('dawn', 0); G.tx = cx; G.ty = ty0; G.ok = null; G.chosen = 0; S = null; cur = null; G.phase = 'dawn'; G.pt = 0; hud();
+    case 'dusk': G.fade = Math.min(1, G.pt / .35); if(G.pt >= .35){ scene = null; mkScene('dawn', 0); G.tx = cx; G.ty = ty0; G.ok = null; G.chosen = 0; S = null; cur = null; G.phase = 'dawn'; G.pt = 0; hud(); setCine(true);
       if(!RUN.practice && dragonEarned(RUN)){ G.fly = { id: 'DRAGON', t: 0, a: 1 }; pop('A DRAGON OVER THE VALLEY', .5, .3, 'best'); if(!RUN.quiet) sfx('newBest'); } } break;
     case 'dawn': G.fade = Math.max(0, 1 - G.pt / .5); G.dawn = clamp(G.pt / 1.8, 0, 1); if(G.pt >= (G.fly ? FLY_S : 2.1)){ conclude(); } break;
     case 'wind': G.fade = Math.min(.55, G.pt / .6 * .55); if(G.pt >= .7){ conclude(); } break;
@@ -542,11 +579,12 @@ function draw(now){
   let drawn = false;
   if(DL.art && scene){ try{ DL.art.drawBack(ctx, scene, now, fx); drawn = true; }catch(e){ drawn = false; } }
   if(!drawn) fallbackBack(fx);
-  if(G.fly && DL.art && DL.art.drawLegend){ try{ const u = G.fly.t / FLY_S, d = G.fly.id === 'PHOENIX' ? -1 : 1; DL.art.drawLegend(ctx, G.fly.id, Math.round(d > 0 ? lerp(-36, W + 36, u) : lerp(W + 36, -36, u)), Math.round(Math.max(10, Math.min(H * .13, sy - R - 19)) + Math.sin(G.fly.t * 2.4) * 2), now, { flip: d < 0, alpha: G.fly.a }); }catch(e){} }
+  if(G.fly && DL.art && DL.art.drawLegend){ try{ const u = G.fly.t / (G.fly.s || FLY_S), d = G.fly.id === 'PHOENIX' ? -1 : 1; DL.art.drawLegend(ctx, G.fly.id, Math.round(d > 0 ? lerp(-36, W + 36, u) : lerp(W + 36, -36, u)), Math.round(Math.max(10, Math.min(H * .13, sy - R - 19)) + Math.sin(G.fly.t * 2.4) * 2), now, { flip: d < 0, alpha: G.fly.a }); }catch(e){} }
+  if(G.glimpse && DL.art && DL.art.drawLegend){ try{ const u = G.glimpse.t / GLIMPSE_S; DL.art.drawLegend(ctx, 'DRAGON', Math.round(lerp(-36, W + 36, u)), Math.round(sy + R + (forkY - sy - R) * .5), now, { alpha: .8 * Math.sin(u * Math.PI) }); }catch(e){} }
   const showSwarm = G.mode === 'hub' || G.mode === 'boot' || G.phase === 'stim' || (cur && (G.phase === 'fb' || G.phase === 'caught'));
   if(showSwarm) drawDots(now);
   else if(G.phase === 'pre' || G.phase === 'in'){ ctx.fillStyle = 'rgba(255,216,107,.55)'; const b = (now * 3 | 0) % 2; ctx.fillRect(cx - 1 + b, sy, 1, 1); ctx.fillRect(cx + 2 - b, sy + 2, 1, 1); }
-  const moving = G.phase === 'fb' || (hubby && G.ok === true);
+  const moving = G.phase === 'fb' || (hubby && G.ok === true) || (G.mode === 'intro' && G.imove);
   let eq = null; try{ eq = DL.meta && DL.meta.equipped ? DL.meta.equipped() : null; }catch(e){}
   const glow = S && S.id === 'calm' ? .4 + .6 * S.flames / 3 : S && S.id === 'deep' ? .4 + .6 * S.flames / 3 : 1;
   const sh = RUN && RUN.shadow;
@@ -566,9 +604,12 @@ function draw(now){
   let wdrawn = false;
   if(DL.art && scene){ try{ DL.art.drawWalker(ctx, Math.round(G.tx), Math.round(G.ty), moving ? ((G.walk | 0) % 2) : 0, { moving, cloak: eq && eq.cloak, lantern: eq && eq.lantern, glow }); wdrawn = true; }catch(e){} }
   if(!wdrawn){ px(G.tx - 3, G.ty - 12, 6, 12, '#de5a3c'); px(G.tx - 2, G.ty - 16, 4, 4, '#f2d2a8'); px(G.tx + 4, G.ty - 8, 2, 2, '#fff3b8'); }
+  if(G.mode === 'intro' && G.ibang && G.it < 1.95){ const bx = Math.round(G.tx), by = Math.round(G.ty) - 30; px(bx - 2, by - 1, 4, 8, '#3a2a1e'); px(bx - 2, by + 7, 4, 4, '#3a2a1e'); px(bx - 1, by, 2, 6, '#ffd86b'); px(bx - 1, by + 8, 2, 2, '#ffd86b'); }
   if(drawn){ try{ DL.art.drawFront(ctx, scene, now, fx); }catch(e){} } else fallbackFront(fx);
   for(const p of parts){ if(p.t < 0) continue;
     if(p.k === 'c'){ const u = p.t / p.d, e = u * u; const x = lerp(p.x0, 8, e), y = lerp(p.y0, 4, e) - Math.sin(u * 3.14) * 10; ctx.fillStyle = '#fff3b8'; ctx.fillRect(x | 0, y | 0, 1, 1); ctx.fillStyle = 'rgba(255,200,90,.5)'; ctx.fillRect((x | 0) - 1, y | 0, 3, 1); }
+    else if(p.k === 'i'){ ctx.fillStyle = p.t < .25 ? '#fff3b8' : '#ffd86b'; ctx.fillRect(p.x | 0, p.y | 0, p.t < .3 ? 2 : 1, p.t < .3 ? 2 : 1); }
+    else if(p.k === 'd'){ ctx.fillStyle = 'rgba(243,220,160,' + (.7 * (1 - p.t / p.d)).toFixed(2) + ')'; ctx.fillRect(p.x | 0, p.y | 0, 2, 1); }
     else { ctx.fillStyle = p.t < .25 ? '#bfe6f2' : '#74c4e6'; ctx.fillRect(p.x | 0, p.y | 0, 2, 2); } }
   if(G.flash > 0){ ctx.globalAlpha = .35 * Math.min(1, G.flash / .8); px(0, 0, W, H, '#8f6ad8'); ctx.globalAlpha = 1; }
   if(G.fade > 0){ ctx.globalAlpha = G.fade; px(-4, -4, W + 8, H + 8, '#10231f'); ctx.globalAlpha = 1; }
@@ -671,6 +712,8 @@ addEventListener('keydown', e => {
   if(G.mode === 'play'){ if(k === 'ArrowLeft' || k === 'a' || k === 'A'){ e.preventDefault(); choose(-1, e.timeStamp, 'key'); } else if(k === 'ArrowRight' || k === 'd' || k === 'D'){ e.preventDefault(); choose(1, e.timeStamp, 'key'); } else if(k === ' ') e.preventDefault(); }
   else if((k === 'Enter' || k === ' ') && !$('#card').hidden && (document.activeElement === document.body || document.activeElement === $('#card-go'))){ e.preventDefault(); const b = $('#card-go'); if(b) b.click(); }
 });
+addEventListener('keydown', e => { if(!e.repeat) skipIntro(); });
+$('#screen').addEventListener('pointerdown', skipIntro);
 const ptype = e => e.pointerType === 'touch' ? 'touch' : e.pointerType === 'pen' ? 'pen' : 'mouse';
 $('#btnL').addEventListener('pointerdown', e => { e.preventDefault(); choose(-1, e.timeStamp, ptype(e)); });
 $('#btnR').addEventListener('pointerdown', e => { e.preventDefault(); choose(1, e.timeStamp, ptype(e)); });
@@ -729,7 +772,7 @@ function autoplay(mode, p, opts){
 }
 function calibrate(mode, p, n){ const sc = [], fk = []; for(let i = 0; i < (n || 15); i++){ const r = autoplay(mode, p); sc.push(r.score); fk.push(r.forks); } hub(); sc.sort((a, b) => a - b); fk.sort((a, b) => a - b); return { med: sc[sc.length >> 1], lo: sc[0], hi: sc[sc.length - 1], forks: fk[fk.length >> 1] }; }
 
-DL.game = { start, hub, autoplay, calibrate, shadowInfo, setShadow, setShadowForm, pause, reading, nextWalk, excludeRun, deleteRun, isExcluded, showReading(){ const s = $('#results'); if(!s.hidden) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }, get state(){ return { G, RUN, S, cur, lastResult }; } };
+DL.game = { start, hub, intro: playIntro, autoplay, calibrate, shadowInfo, setShadow, setShadowForm, pause, reading, nextWalk, excludeRun, deleteRun, isExcluded, showReading(){ const s = $('#results'); if(!s.hidden) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }, get state(){ return { G, RUN, S, cur, lastResult }; } };
 
 /* ---------- boot ---------- */
 (function boot(){

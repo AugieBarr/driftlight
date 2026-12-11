@@ -87,6 +87,13 @@ missed day, countdown offers, random loot, fake near-misses, guilt copy, fake ot
 | `js/page.js` | lead | 2.4: the picture (`#screen`, canvas with `object-fit: cover`) fills the window by CSS. Everything drawn over it (score bar, the two answer buttons, pops, toasts, cards, menus) lives in `#ui`, which this file lays out at a design size of 880 by 550 and scales up with a transform on larger windows; it is never scaled down. It sets `#screen.menu` while the menu overlay has content (the score bar and answer buttons hide), sizes the control bar (`#rail`, a strip across the top at every size), and runs the full-screen button. `layout()` in `js/game.js` picks the canvas size to match the box within 160 to 380 by 150 to 300. |
 | `dev/*` | anyone | test pages, one per module, named after the module |
 
+### The opening and the dragon (2.4)
+
+- `beginIntro(after)` in `js/game.js` plays a 3.9 second scene in the meadow: the walker strolls in, a dragon crosses the sky, the walker jumps with a mark over its head, then runs up the path to the fork and the picture fades. It runs once, before a player's first Long Walk from this version on (`settings.seen.intro`), and again from How to Play (`DL.game.intro()`). Any key or tap skips it; with reduced motion it is not shown.
+- It plays before the first stage begins. No fork is on screen, nothing in it is timed, and nothing is recorded.
+- Eight right in a row brings the dragon across low, once a run (`G.glimpse`, one second). It starts as the answer lands; the next swarm cannot appear for at least 1.04 s, so it is never on screen during a fork.
+- `#screen.cine` hides the score bar and answer buttons during the opening and the dawn, so the sky is clear for the dragon.
+
 Script order in `index.html`: core, model, trace, maker, art, audio, science, meta, game, page.
 
 ## core (lead): what every module can rely on

@@ -754,7 +754,7 @@ function howHTML(){
     sec('COME BACK FOR', 'Beat your best, and your shadow. At dawn the wood tells you which creature you decide like. There are ' + E(word) + ' to collect' + (tiersOn() ? ', and the rare ones take a different way of playing.' : '.') ) +
     (gameFn('pause') ? sec('PAUSE OR STOP', 'Press <b>PAUSE</b> at the top, or <b>Escape</b> or <b>P</b>. The game also pauses itself if you stop answering. <b>Stop and discard</b> on the pause card throws a walk away.' +
       (gameFn('excludeRun') ? ' A finished run can be left out of your data, from its summary or Your dataset.' : '')).replace('m-how-s', 'm-how-s m-how-x') : '') +
-    '<div class="m-how-a"><button type="button" class="btn primary m-how-play" data-act="play" data-mode="walk" data-primary>PLAY</button></div></div>', 'm-sheet-how');
+    '<div class="m-how-a"><button type="button" class="btn primary m-how-play" data-act="play" data-mode="walk" data-primary>PLAY</button>' + (gameFn('intro') && !DL.reduced ? '<button type="button" class="m-link m-linkb" data-act="intro">Watch the opening again</button>' : '') + '</div></div>', 'm-sheet-how');
 }
 
 function traceForks(){ try{ if(DL.trace && typeof DL.trace.forks === 'function') return int(DL.trace.forks()); }catch(e){} return null; }
@@ -1275,6 +1275,7 @@ function onClick(ev){
   if(act === 'play') startMode(btn.getAttribute('data-mode'));
   else if(act === 'open'){ codexPick = false; show(btn.getAttribute('data-panel')); }
   else if(act === 'back'){ codexPick = false; show('hub'); }
+  else if(act === 'intro'){ try{ DL.game.intro(); }catch(e){} }
   else if(act === 'fullmenu'){ fullMenu = true; show('hub'); }
   else if(act === 'shadow'){
     const who = btn.getAttribute('data-who');
