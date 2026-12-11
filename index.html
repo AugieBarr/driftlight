@@ -46,6 +46,14 @@
       <button class="icon-btn" id="fs" type="button" aria-pressed="false" hidden>FULL SCREEN</button>
     </div>
   </div>
+  <div id="model-bar" aria-label="Your drift-diffusion model">
+    <span class="mb-t">YOUR MODEL</span>
+    <span class="mb-v" data-k="k"><i>SIGHT <em>k</em></i><b>&mdash;</b></span>
+    <span class="mb-v" data-k="A1"><i>PATIENCE<span class="mb-w">, CALM</span> <em>A</em></i><b>&mdash;</b></span>
+    <span class="mb-v" data-k="A2"><i>CHASED <em>A</em></i><b>&mdash;</b></span>
+    <span class="mb-v" data-k="tR"><i>HANDS <em>t<sub>R</sub></em></i><b>&mdash;</b></span>
+    <span class="mb-s"></span>
+  </div>
   <div class="sr" aria-live="polite" id="live"></div>
  </div>
 
@@ -110,6 +118,15 @@
   <section data-tab="task" data-label="THE REAL TASK">
     <h3>What the lab version looks like</h3>
     <p>This is a simplified copy of the display a lab would use: white dots in a circle on a dark screen. A small share of the dots move left or right together and the rest are scattered at random. Keep your eyes on the cross and say which way the dots are going. There is no score, no path and no creature.</p>
+    <h3>How it has been run</h3>
+    <div class="sci-gal">
+      <figure class="sci-shot pix-s"><img src="img/history/wundt-research-group.jpg" width="552" height="400" loading="lazy" alt="An old photograph of six men in suits around a table of brass instruments. An elderly bearded man sits at the centre."><figcaption>Wilhelm Wundt, seated, with his research group in Leipzig. His laboratory there, opened in 1879, is counted as the first for experimental psychology.<small>Photographer unknown. Public domain.</small></figcaption></figure>
+      <figure class="sci-shot pix-s"><img src="img/history/hipp-chronoscope-1890.jpg" width="960" height="639" loading="lazy" alt="A brass clockwork instrument with two numbered dials, under a glass dome."><figcaption>A Hipp chronoscope, about 1890. Laboratories of that time used it to time a person's reactions to the thousandth of a second.<small>Photograph: Daderot. CC0.</small></figcaption></figure>
+      <figure class="sci-shot pix-s"><img src="img/history/task-monkey-hanks-2014.jpg" width="1000" height="750" loading="lazy" alt="Five dark screens in sequence labelled Fixation, Targets, Motion, Saccade and Reward. The Motion screen shows white dots in a circle between two red targets."><figcaption>The dot task as run with monkeys: look at a point, two targets appear, the dots move, and the answer is an eye movement to a target.<small>Hanks, Kiani and Shadlen (2014), eLife. CC BY 3.0.</small></figcaption></figure>
+      <figure class="sci-shot pix-s"><img src="img/history/task-human-vandenberg-2016.jpg" width="680" height="625" loading="lazy" alt="A drawing of a person seen from above, looking down at a screen with a small circle of dots in the middle and four round targets at the corners."><figcaption>A version for people: a small patch of moving dots in the middle of the screen, answered by moving a handle to one of four targets, which also says how confident the person is.<small>van den Berg and colleagues (2016), eLife. Cropped. CC BY 4.0.</small></figcaption></figure>
+    </div>
+    <p class="m-note">Full credits are under Sources.</p>
+    <h3>How strong the motion is</h3>
     <div class="sci-fig sci-fig-wide pix-s" data-fig="coh" role="img" aria-label="Three dark circles of white dots with arrows. In the first every arrow points right, in the second half of them do, and in the third only two do."></div>
     <p class="m-note">Each circle is one moment of the display, with an arrow added to show where each dot is heading. The share of dots moving together is called the coherence, and it is the one thing the experimenter changes from trial to trial. The real display has no arrows, and at low coherence it looks like static.</p>
     <h3>One trial</h3>
@@ -481,6 +498,17 @@ if __name__ == "__main__":
 <p>Seed the game's generator (<code>DL.rng</code> in <code>js/core.js</code>) with <code>sseed</code> and place <code>ndots</code> lights, each at angle <code>rng() * 6.283</code> and radius <code>sqrt(rng()) * R</code>; then for every 50 ms step, for each light in order, redraw it the same way if <code>rng() &lt; 0.04</code>, otherwise step it <code>dir * st</code> sideways if <code>rng() &lt; c</code>, otherwise step it <code>st</code> at the new angle <code>rng() * 6.283</code>, and after a step flip a light that has left the circle to -0.96 times its position. The mean over the lights of the sideways step just taken (<code>dir</code>, the cosine of the new angle, or 0 for a redrawn light), multiplied by 1000 and rounded, should give that fork's <code>ev</code>: this recipe reproduces the game's own swarm code (<code>spawn</code>, <code>initDots</code> and <code>stepDots</code> in <code>js/game.js</code>) run outside the browser, has not yet been tested against a real export, and does not apply to simulated runs.</p><!--FIELDS:END--></div></details>
   </section>
 
+  <section data-tab="sources" data-label="SOURCES">
+    <h3>Images</h3>
+    <ul class="sci-refs">
+      <li>Wilhelm Wundt's research group, Leipzig. Photographer unknown. <a class="sci-a" href="https://commons.wikimedia.org/wiki/File:Wundt-research-group.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Public domain.</li>
+      <li>Hipp chronoscope, about 1890, Museum of Science and Industry, Chicago. Photograph by Daderot, 2014. Wikimedia Commons. CC0. Resized.</li>
+      <li>Hanks T, Kiani R, Shadlen MN (2014). A neural mechanism of speed-accuracy tradeoff in macaque area LIP. eLife 3:e02260. <a class="sci-a" href="https://doi.org/10.7554/eLife.02260" target="_blank" rel="noopener">doi:10.7554/eLife.02260</a>. Figure 1, resized. &copy; 2014 Hanks et al., <a class="sci-a" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</li>
+      <li>van den Berg R, Anandalingam K, Zylberberg A, Kiani R, Shadlen MN, Wolpert DM (2016). A common mechanism underlies changes of mind about decisions and confidence. eLife 5:e12192. <a class="sci-a" href="https://doi.org/10.7554/eLife.12192" target="_blank" rel="noopener">doi:10.7554/eLife.12192</a>. Figure 1, panel A only. &copy; 2016 van den Berg et al., <a class="sci-a" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+      <li>Every other picture and diagram here was drawn for Driftlight.</li>
+    </ul>
+  </section>
+
 </div>
 
 <script src="js/core.js"></script>
@@ -492,6 +520,7 @@ if __name__ == "__main__":
 <script src="js/science.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/game.js"></script>
+<script src="js/live.js"></script>
 <script src="js/page.js"></script>
 </body>
 </html>

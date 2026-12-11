@@ -34,6 +34,15 @@
 .sci-fields h4{font-family:var(--display);font-weight:400;font-size:19px;margin:10px 0 2px;color:var(--moss)}
 .sci-fields code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper-2);padding:1px 4px}
 
+/* real pictures of how the task has been run, and the reference list */
+.sci-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;align-items:start;max-width:640px}
+.sci-shot{margin:0;background:#fffdf2;padding:6px 6px 8px;display:grid;gap:6px}
+.sci-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fff}
+.sci-shot figcaption{font-size:13.5px;line-height:1.35}
+.sci-shot small{display:block;margin-top:3px;font-size:12px;color:var(--dim)}
+.sci-refs{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:70ch}
+.sci-refs li{font-size:14.5px;line-height:1.45;padding-left:14px;border-left:3px solid var(--paper-2);overflow-wrap:anywhere}
+
 /* the lab version: deliberately plain */
 .lab{background:#111;color:#ddd;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;max-width:600px}
 .lab-cv{display:block;width:230px;height:230px;background:#000;grid-row:1 / span 2}
@@ -46,6 +55,7 @@
   .sci-time li{grid-template-columns:1fr;gap:0}
   .sci-code .btn{position:static;display:block;margin:8px 8px 0 auto}
   .sci-table td:first-child{white-space:normal}
+  .sci-gal{grid-template-columns:1fr}
   .lab{grid-template-columns:1fr;justify-items:center}
   .lab-cv{width:200px;height:200px;grid-row:auto}
   .lab-ui{justify-content:center}

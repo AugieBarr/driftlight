@@ -85,7 +85,9 @@ Everything stays in your browser. The game makes no network requests with your p
 | `js/trace.js` | The local run recorder |
 | `js/meta.js` | Menus, missions, ranks, the dataset screen |
 | `js/science.js` | The Science panel: tabs, diagrams, and a ten-trial copy of the lab display |
-| `js/page.js` | Fits the game to the window; the full-screen button |
+| `js/page.js` | Scales the layer drawn over the picture; the full-screen button |
+| `js/live.js` | The strip along the bottom: your four model numbers, refitted after every fork |
+| `img/history/` | Four pictures of how the task has been run, each under its own licence (see below) |
 | `js/art.js`, `js/audio.js` | Pixel art and music, both generated in code |
 | `dataset/`, `env/` | Tools for exported records, and a simulation environment |
 | `dev/` | Self-test pages and the page build script |
@@ -111,4 +113,11 @@ Questions, ideas, or places where this breaks: augiebarreirinhas7@gmail.com
 
 ## Licence
 
-MIT. See `LICENSE`.
+The code and everything drawn for the game are MIT. See `LICENSE`.
+
+The four pictures in `img/history/` are not mine and keep their own terms:
+
+- `wundt-research-group.jpg`: Wilhelm Wundt's research group, Leipzig. Photographer unknown. Wikimedia Commons. Public domain.
+- `hipp-chronoscope-1890.jpg`: Hipp chronoscope, about 1890, Museum of Science and Industry, Chicago. Photograph by Daderot, 2014. Wikimedia Commons. CC0. Resized.
+- `task-monkey-hanks-2014.jpg`: Figure 1 of Hanks T, Kiani R, Shadlen MN (2014), eLife 3:e02260, doi:10.7554/eLife.02260. Resized. Copyright 2014 Hanks et al., CC BY 3.0.
+- `task-human-vandenberg-2016.jpg`: Figure 1, panel A, of van den Berg R, Anandalingam K, Zylberberg A, Kiani R, Shadlen MN, Wolpert DM (2016), eLife 5:e12192, doi:10.7554/eLife.12192. Copyright 2016 van den Berg et al., CC BY 4.0.
