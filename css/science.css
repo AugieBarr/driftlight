@@ -45,6 +45,25 @@
 .sci-refs small{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--dim)}
 .sci-pane .sci-refs + h3{margin-top:22px}
 
+/* Your Model: the player's four numbers and a drawing of the model they describe */
+.ym-from{margin:0 0 10px;font-size:14.5px;color:var(--dim)}
+.ym-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:640px;margin:0 0 14px}
+.ym-num{background:#fffdf2;padding:7px 9px 8px;display:grid;gap:2px}
+.ym-num i{font-style:normal;font-family:var(--display);letter-spacing:.06em;font-size:15px;color:var(--dim);line-height:1.1}
+.ym-num b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.ym-num small{font-size:12.5px;line-height:1.25;color:var(--dim)}
+.ym-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:14.5px;max-width:640px}
+.ym-pick span{margin-right:4px}
+.ym-c{font-family:var(--display);font-size:17px;letter-spacing:.04em;line-height:1;padding:6px 9px 7px;background:var(--paper-2);color:var(--ink);border:0;cursor:pointer}
+.ym-c.on{background:var(--moss);color:#fff8e6}
+.ym-again{margin-left:auto}
+.ym-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;margin:0 0 10px}
+.ym-fig{margin:0;background:#fffdf2;padding:6px 6px 8px;display:grid;gap:4px}
+.ym-fig h4{margin:0;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.06em;color:var(--moss)}
+.ym-fig svg{display:block;width:100%;height:auto}
+.ym-fig p{margin:0;font-size:13.5px;line-height:1.35}
+.ym-fig p + p{color:var(--dim)}
+
 /* the lab version: deliberately plain */
 .lab{background:#111;color:#ddd;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;max-width:600px}
 .lab-cv{display:block;width:230px;height:230px;background:#000;grid-row:1 / span 2}
@@ -57,7 +76,9 @@
   .sci-time li{grid-template-columns:1fr;gap:0}
   .sci-code .btn{position:static;display:block;margin:8px 8px 0 auto}
   .sci-table td:first-child{white-space:normal}
-  .sci-gal{grid-template-columns:1fr}
+  .sci-gal,.ym-figs{grid-template-columns:1fr}
+  .ym-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ym-again{margin-left:0}
   .lab{grid-template-columns:1fr;justify-items:center}
   .lab-cv{width:200px;height:200px;grid-row:auto}
   .lab-ui{justify-content:center}

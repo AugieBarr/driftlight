@@ -208,15 +208,3 @@ h3{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margi
   .controls .dir{width:36%;font-size:22px;padding:10px 6px 12px}
   .controls .dir small{display:none}
 }
-
-/* the live model strip along the bottom: the four fitted numbers, refreshed after every fork */
-#model-bar{flex:none;height:calc(34px * var(--rz,1));background:var(--paper);border-top:4px solid var(--line);display:flex;align-items:center;gap:calc(16px * var(--rz,1));padding:0 calc(12px * var(--rz,1));overflow:hidden;white-space:nowrap;font-family:var(--display);font-size:calc(16px * var(--rz,1));line-height:1;color:var(--dim);letter-spacing:.05em}
-#model-bar .mb-t{color:var(--moss);font-size:calc(18px * var(--rz,1))}
-#model-bar .mb-v{display:inline-flex;align-items:baseline;gap:6px}
-#model-bar .mb-v i{font-style:normal}
-#model-bar .mb-v em{font-family:var(--body);font-style:italic;font-size:.85em;letter-spacing:0;color:var(--dim)}
-#model-bar .mb-v b{font-weight:400;color:var(--ink);font-size:1.15em;font-variant-numeric:tabular-nums}
-#model-bar.live .mb-v b{color:var(--poppy)}
-#model-bar .mb-s{margin-left:auto;font-family:var(--body);font-size:calc(12.5px * var(--rz,1));letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:900px){ #model-bar .mb-s{display:none} }
-@media (max-width:620px){ #model-bar{gap:10px;padding:0 8px;font-size:13px;justify-content:space-between} #model-bar .mb-t,#model-bar .mb-w,#model-bar .mb-v em{display:none} #model-bar .mb-v{gap:4px} }

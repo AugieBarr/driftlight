@@ -86,7 +86,6 @@ Everything stays in your browser. The game makes no network requests with your p
 | `js/meta.js` | Menus, missions, ranks, the dataset screen |
 | `js/science.js` | The Science panel: tabs, diagrams, and a ten-trial copy of the lab display |
 | `js/page.js` | Scales the layer drawn over the picture; the full-screen button |
-| `js/live.js` | The strip along the bottom: your four model numbers, refitted after every fork |
 | `img/history/` | Four pictures of how the task has been run, each under its own licence (see below) |
 | `js/art.js`, `js/audio.js` | Pixel art and music, both generated in code |
 | `dataset/`, `env/` | Tools for exported records, and a simulation environment |

@@ -46,14 +46,6 @@
       <button class="icon-btn" id="fs" type="button" aria-pressed="false" hidden>FULL SCREEN</button>
     </div>
   </div>
-  <div id="model-bar" aria-label="Your drift-diffusion model">
-    <span class="mb-t">YOUR MODEL</span>
-    <span class="mb-v" data-k="k"><i>SIGHT <em>k</em></i><b>&mdash;</b></span>
-    <span class="mb-v" data-k="A1"><i>PATIENCE<span class="mb-w">, CALM</span> <em>A</em></i><b>&mdash;</b></span>
-    <span class="mb-v" data-k="A2"><i>CHASED <em>A</em></i><b>&mdash;</b></span>
-    <span class="mb-v" data-k="tR"><i>HANDS <em>t<sub>R</sub></em></i><b>&mdash;</b></span>
-    <span class="mb-s"></span>
-  </div>
   <div class="sr" aria-live="polite" id="live"></div>
  </div>
 
@@ -159,6 +151,12 @@
     <h3>Why researchers want them</h3>
     <p>Accuracy and speed on their own are hard to read, because people trade one for the other. Someone who answers slowly and is nearly always right, and someone who answers fast with more mistakes, may see equally well and differ only in how careful they choose to be. The model puts the two on the same footing by giving a separate number to how good the evidence is and to how much of it a person waits for.</p>
     <ul class="sci-list" data-uses></ul>
+  </section>
+
+  <section data-tab="yours" data-label="YOUR MODEL">
+    <h3>Your numbers</h3>
+    <div data-yours></div>
+    <p class="m-note">Each line is one imagined decision by a walker with these numbers. It waits out the Hands time, then the evidence wanders up or down until it meets a bar: the top bar is the right answer and the bottom bar the wrong one. The dashed line is where the evidence would go with no noise. The bars sit closer together in the chase when you asked for less evidence there.</p>
   </section>
 
   <section data-tab="data" data-label="YOUR DATA">
@@ -570,7 +568,6 @@ if __name__ == "__main__":
 <script src="js/science.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/game.js"></script>
-<script src="js/live.js"></script>
 <script src="js/page.js"></script>
 </body>
 </html>

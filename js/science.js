@@ -1,5 +1,5 @@
-/* Driftlight science panel: five tabs of explanation shown from the menu, and a small playable copy of the lab
-   version of the task. The words live in index.html (#science-src) so they can be edited as plain HTML.
+/* Driftlight science panel: tabs of explanation shown from the menu, a small playable copy of the lab version
+   of the task, and Your Model, which draws the player's own fitted numbers. The words live in index.html (#science-src) so they can be edited as plain HTML.
    The menu calls DL.science.html() for the sheet body and DL.science.mounted(root) once it is on screen.
    Nothing here records anything. */
 (function(DL){
@@ -115,8 +115,9 @@ function showTab(id){
   sci.querySelectorAll('.sci-pane').forEach(p => { p.hidden = p.getAttribute('data-pane') !== id; });
   const body = root.querySelector('.m-sheet-b'); if(body) body.scrollTop = 0;
   if(id === 'task') lab.attach(sci.querySelector('[data-pane="task"] [data-lab]'));
+  if(id === 'yours') paintYours();
 }
-function mounted(r){ root = r; fill(r); if(current === 'task') lab.attach(r.querySelector('[data-pane="task"] [data-lab]')); }
+function mounted(r){ root = r; fill(r); paintYours(); if(current === 'task') lab.attach(r.querySelector('[data-pane="task"] [data-lab]')); }
 
 /* ---------- the lab version: a plain random-dot display, ten trials, nothing kept ---------- */
 const lab = (function(){
@@ -184,8 +185,57 @@ function copyCode(btn){
   const reveal = () => { try{ const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); pre.focus(); }catch(e){} btn.textContent = 'SELECTED: COPY IT'; setTimeout(() => { if(btn.isConnected) btn.textContent = label; }, 4000); };
   try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, reveal); else reveal(); }catch(e){ reveal(); }
 }
+/* ---------- Your Model: the player's four numbers and a drawing of the drift-diffusion model they describe ----------
+   The numbers are the game's own reading (the last five counted walks pooled). The drawing simulates decisions
+   with those numbers at one swarm strength, once for the quiet wood and once for the chase, on the same scale. */
+const EXAMPLE = { k: 10, A1: .9, A2: .65, tR: .38 };
+const yours = { c: .1 };
+function yourCells(){
+  try{ const w = DL.save.get().runs.filter(r => r.mode === 'walk' && !r.x && Array.isArray(r.cells) && r.cells.length).slice(-5); return w.length ? DL.model.pool(w.map(r => r.cells)) : []; }catch(e){ return []; }
+}
+function modelSVG(f, A, Amax, c, tmax){
+  const W = 320, H = 200, L = 34, R = 8, T = 16, B = 26, pw = W - L - R, ph = H - T - B, mid = T + ph / 2, ys = (ph / 2) / (Amax * 1.12);
+  const X = t => L + t / tmax * pw, Y = e => mid - e * ys, dt = .004, sd = Math.sqrt(dt), m = f.k * c;
+  let paths = '';
+  for(let i = 0; i < 14; i++){
+    let e = 0, t = 0, d = 'M' + X(f.tR).toFixed(1) + ' ' + mid.toFixed(1), n = 0;
+    while(Math.abs(e) < A && f.tR + t < tmax){ e += m * dt + sd * DL.gauss(); t += dt; if(++n % 3 === 0 || Math.abs(e) >= A) d += ' L' + X(f.tR + t).toFixed(1) + ' ' + Y(Math.max(-A, Math.min(A, e))).toFixed(1); }
+    paths += '<path d="' + d + '" fill="none" stroke="' + (e >= A ? '#4c9a4f' : e <= -A ? '#de5a3c' : '#9a8a70') + '" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/>';
+  }
+  const tHit = m > 1e-6 ? Math.min(tmax - f.tR, A / m) : tmax - f.tR;
+  let ticks = ''; for(let s = 0; s <= tmax + 1e-6; s += .5) ticks += '<line x1="' + X(s).toFixed(1) + '" x2="' + X(s).toFixed(1) + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '" stroke="#7a6650"/><text x="' + X(s).toFixed(1) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#7a6650">' + (s % 1 ? s.toFixed(1) : s) + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Simulated decisions: evidence against time between two bars"><rect width="' + W + '" height="' + H + '" fill="#fff8e6"/>' +
+    '<rect x="' + L + '" y="' + T + '" width="' + (X(f.tR) - L).toFixed(1) + '" height="' + ph + '" fill="#eadfbf"/><text x="' + ((L + X(f.tR)) / 2).toFixed(1) + '" y="' + (mid - 6) + '" text-anchor="middle" font-size="11" fill="#7a6650">hands</text>' +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + mid + '" y2="' + mid + '" stroke="#c9b584" stroke-dasharray="4 5"/>' +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(A).toFixed(1) + '" y2="' + Y(A).toFixed(1) + '" stroke="#3a2a1e" stroke-width="3"/><line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(-A).toFixed(1) + '" y2="' + Y(-A).toFixed(1) + '" stroke="#3a2a1e" stroke-width="3"/>' +
+    '<text x="' + (W - R - 2) + '" y="' + (Y(A) - 5).toFixed(1) + '" text-anchor="end" font-size="11" fill="#3a2a1e">right, +' + A.toFixed(2) + '</text><text x="' + (W - R - 2) + '" y="' + (Y(-A) - 5).toFixed(1) + '" text-anchor="end" font-size="11" fill="#3a2a1e">wrong, −' + A.toFixed(2) + '</text>' +
+    paths + '<line x1="' + X(f.tR).toFixed(1) + '" y1="' + mid + '" x2="' + X(f.tR + tHit).toFixed(1) + '" y2="' + Y(Math.min(A, m * tHit)).toFixed(1) + '" stroke="#3a2a1e" stroke-width="2" stroke-dasharray="6 4"/>' +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#7a6650"/>' + ticks +
+    '<text x="' + (W - R) + '" y="' + (H - 1) + '" text-anchor="end" font-size="11" fill="#7a6650">seconds</text><text x="10" y="' + mid + '" font-size="11" fill="#7a6650" transform="rotate(-90 10 ' + mid + ')" text-anchor="middle">evidence</text></svg>';
+}
+function yoursHTML(){
+  let rd = null; try{ rd = DL.game && DL.game.reading ? DL.game.reading() : null; }catch(e){ rd = null; }
+  const f = rd ? rd.fit : EXAMPLE, cells = rd ? yourCells() : [], c = yours.c, pct = v => Math.round(v * 100) + '%';
+  const from = rd ? 'From your last ' + (rd.walks === 1 ? 'walk' : rd.walks + ' walks') + ' (' + rd.forks + ' forks).' + (rd.firm ? '' : ' Still taking shape: it can change until you have five walks.')
+                  : 'You have no reading yet, so these are the numbers of an example walker. Finish one Long Walk and yours appear here.';
+  const num = (name, sym, v, what) => '<div class="ym-num pix-s"><i>' + name + '</i><b>' + v + '</b><small>' + sym + '. ' + what + '</small></div>';
+  const pm = DL.model.predict, tmax = Math.min(4, Math.max(1.5, Math.ceil((f.tR + 2.6 * (pm(f.k, Math.max(f.A1, f.A2), 0, c).T) + .2) * 2) / 2)), Amax = Math.max(f.A1, f.A2);
+  const fig = (title, A, si) => { const p = pm(f.k, A, f.tR, c), q = cells.filter(x => x.s === si && Math.abs(x.c - c) < 1e-6)[0];
+    return '<figure class="ym-fig pix-s"><h4>' + title + '</h4>' + modelSVG(f, A, Amax, c, tmax) + '<p>The model expects ' + pct(p.P) + ' right, in ' + p.T.toFixed(2) + ' s on average.</p>' +
+      (q ? '<p>Your ' + q.n + ' fork' + (q.n === 1 ? '' : 's') + ' at this strength: ' + pct(q.r / q.n) + ' right, in ' + q.mrt.toFixed(2) + ' s on average.</p>' : '') + '</figure>'; };
+  return '<p class="ym-from">' + esc(from) + '</p><div class="ym-nums">' +
+    num('SIGHT', 'Drift rate, <em>k</em>', f.k.toFixed(1), 'How fast evidence builds, per unit of swarm strength') +
+    num('PATIENCE, CALM', 'Bound, <em>A</em>', f.A1.toFixed(2), 'How much evidence you ask for in the quiet wood') +
+    num('PATIENCE, CHASED', 'Bound, <em>A</em>', f.A2.toFixed(2), 'How much you ask for in the chase') +
+    num('HANDS', 'Non-decision time, <em>t<sub>R</sub></em>', f.tR.toFixed(2) + ' s', 'Time to see the swarm and press') + '</div>' +
+    '<div class="ym-pick"><span>Swarm strength</span>' + DL.model.COHS.map(v => '<button type="button" class="ym-c' + (v === c ? ' on' : '') + '" data-ym-c="' + v + '" aria-pressed="' + (v === c) + '">' + pct(v) + '</button>').join('') +
+    '<button type="button" class="ym-c ym-again" data-ym-c="again">DRAW AGAIN</button></div>' +
+    '<div class="ym-figs">' + fig('THE QUIET WOOD', f.A1, 0) + fig('THE CHASE', f.A2, 1) + '</div>';
+}
+function paintYours(){ if(!root) return; const el = root.querySelector('[data-yours]'); if(!el) return; try{ el.innerHTML = yoursHTML(); }catch(e){ el.textContent = 'Your model could not be drawn.'; } }
 document.addEventListener('click', e => {
-  const t = e.target && e.target.closest ? e.target.closest('[data-sci-tab],[data-lab-act],[data-sci-act],[data-panel="science"]') : null; if(!t) return;
+  const t = e.target && e.target.closest ? e.target.closest('[data-sci-tab],[data-lab-act],[data-sci-act],[data-ym-c],[data-panel="science"]') : null; if(!t) return;
+  if(t.hasAttribute('data-ym-c')){ const v = t.getAttribute('data-ym-c'); if(v !== 'again') yours.c = +v; paintYours(); return; }
   if(t.hasAttribute('data-sci-tab')){ showTab(t.getAttribute('data-sci-tab')); return; }
   if(t.hasAttribute('data-lab-act')){ const a = t.getAttribute('data-lab-act'); if(a === 'start') lab.start(); else lab.answer(a === 'left' ? -1 : 1); return; }
   if(t.getAttribute('data-sci-act') === 'copy-code'){ copyCode(t); return; }

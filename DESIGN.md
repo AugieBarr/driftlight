@@ -84,11 +84,10 @@ missed day, countdown offers, random loot, fake near-misses, guilt copy, fake ot
 | `js/audio.js` | audio | music and sound effects |
 | `js/meta.js`, `css/meta.css` | meta | missions, ranks, unlocks, codex, stats, daily, hub and summary screens |
 | `js/science.js`, `css/science.css` | lead | The Science panel (2.4): five tabs whose text lives in `#science-src` in `index.html`, the diagrams, and the ten-trial lab copy. Exposes `DL.science = { html, mounted, tab, lab }`; meta shows it as `PANELS.science` and leaves it out when the module is absent. Records nothing. |
-| `js/page.js` | lead | 2.4: the picture (`#screen`, canvas with `object-fit: cover`) fills the window by CSS. Everything drawn over it (score bar, the two answer buttons, pops, toasts, cards, menus) lives in `#ui`, which this file lays out at a design size of 880 by 550 and scales up with a transform on larger windows; it is never scaled down. It sets `#screen.menu` while the menu overlay has content (the score bar and answer buttons hide), sizes the control bar (`#rail`, a strip across the top at every size) and the live model strip (`#model-bar`, along the bottom), and runs the full-screen button. `layout()` in `js/game.js` picks the canvas size to match the box within 160 to 380 by 150 to 300. |
-| `js/live.js` | lead | 2.4: fills `#model-bar` with k, A calm, A chased and tR. During a Long Walk it refits after every `fork` event on the walk in progress pooled with the last four counted walks; otherwise it shows `DL.game.reading()`. Reads only. |
+| `js/page.js` | lead | 2.4: the picture (`#screen`, canvas with `object-fit: cover`) fills the window by CSS. Everything drawn over it (score bar, the two answer buttons, pops, toasts, cards, menus) lives in `#ui`, which this file lays out at a design size of 880 by 550 and scales up with a transform on larger windows; it is never scaled down. It sets `#screen.menu` while the menu overlay has content (the score bar and answer buttons hide), sizes the control bar (`#rail`, a strip across the top at every size), and runs the full-screen button. `layout()` in `js/game.js` picks the canvas size to match the box within 160 to 380 by 150 to 300. |
 | `dev/*` | anyone | test pages, one per module, named after the module |
 
-Script order in `index.html`: core, model, trace, maker, art, audio, science, meta, game, live, page.
+Script order in `index.html`: core, model, trace, maker, art, audio, science, meta, game, page.
 
 ## core (lead): what every module can rely on
 
