@@ -1,6 +1,6 @@
 # Driftlight
 
-Driftlight is a browser game built on a standard decision-science experiment: the random-dot motion task for drift-diffusion modeling (DDM_. You play it, it fits a drift-diffusion model to your choices and reaction times, and then you race a shadow that decides the way your model says you do.
+Driftlight is a browser game built on a standard decision-science experiment: the random-dot motion task for drift-diffusion modeling (DDM). You play it, it fits a drift-diffusion model to your choices and reaction times, and then you race a shadow that decides the way your model says you do.
 
 **Play it: https://augiebarr.github.io/driftlight/**
 
@@ -80,7 +80,7 @@ Everything stays in your browser. The game makes no network requests with your p
 | `js/meta.js` | Menus, missions, ranks, the dataset screen |
 | `js/science.js` | The Science panel: tabs, diagrams, and a ten-trial copy of the lab display |
 | `js/page.js` | Scales the layer drawn over the picture; the full-screen button |
-| `img/history/` | Four pictures of how the task has been run, each under its own licence (see below) |
+| `img/history/` | Four pictures of how the task has been run, each under its own licence (see `img/history/CREDITS.md`) |
 | `js/art.js`, `js/audio.js` | Pixel art and music, both generated in code |
 | `dataset/`, `env/` | Tools for exported records, and a simulation environment |
 | `dev/` | Self-test pages and the page build script |
