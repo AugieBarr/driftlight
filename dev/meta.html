@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftlight meta test page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+20&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/meta.css">
+<style>
+  .t-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 4px 10px;align-items:center}
+  .t-bar button,.t-bar select{font:13px/1.2 var(--body);padding:5px 8px;background:#fff;border:1px solid #b9a98a;border-radius:4px;color:#3a2a1e}
+  .t-bar b{font:13px/1 var(--body);color:#7a6650;margin-right:2px}
+  .t-log{font:12px/1.4 ui-monospace,Menlo,monospace;background:#fff8e6;border:1px solid #d9cdb0;margin:12px 4px 0;padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .t-scene{position:absolute;inset:0;background:linear-gradient(180deg,#74c4e6 0,#bfe6f2 38%,#6fb85a 38%,#4c9a4f 70%,#2e6b45 100%)}
+  .t-scene.night{background:linear-gradient(180deg,#1c2f45 0,#2a3f63 38%,#1d4a3f 38%,#17382f 100%)}
+  .t-scene.flat{background:#4c9a4f}
+  .t-scene::after{content:"";position:absolute;left:50%;top:38%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#12352c}
+  #screen.t-fixed{aspect-ratio:auto}
+  .wrap.t-wide{max-width:none;width:max-content}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="t-bar">
+    <b>Screens</b>
+    <button id="b-title">Title (fresh save)</button>
+    <button id="b-hub">Hub</button>
+    <button id="b-first">First walk</button>
+    <button id="b-legend">Legend walk</button>
+    <button id="b-g-match">Guide walk: matched</button>
+    <button id="b-g-near">Guide walk: one step away</button>
+    <button id="b-g-far">Guide walk: far</button>
+    <button id="b-g-deep">Guide in the Deep Wood</button>
+    <button id="b-attract">Attract: left</button>
+    <button id="b-phoenix">Deep run, shadow fell</button>
+    <button id="b-walk">Good walk</button>
+    <button id="b-deep-good">Good Deep Wood run</button>
+    <button id="b-deep-bad">Bad Deep Wood run</button>
+    <button id="b-daily">Daily run</button>
+    <button id="b-toast">Toasts</button>
+    <b>2.3</b>
+    <button id="b-r1">Walk: reading 1 of 5</button>
+    <button id="b-r3">Walk: reading 3 of 5, dark first, steady</button>
+    <button id="b-r5">Walk: reading 5 of 5</button>
+    <button id="b-norec">Walk with recording off</button>
+    <b>Save</b>
+    <button id="b-mid">Jump to mid-game</button>
+    <button id="b-late">Jump to late-game</button>
+    <button id="b-reset">Reset save</button>
+    <b>Panels</b>
+    <button data-open="how">How to play</button>
+    <button data-open="codex">Codex</button>
+    <button data-open="wardrobe">Wardrobe</button>
+    <button data-open="stats">Stats</button>
+    <button data-open="data">Your dataset</button>
+    <b>Stubs</b>
+    <select id="s-maker"><option value="none">no maker</option><option value="low">maker, low mark</option><option value="high">maker, high mark</option><option value="owner">you are the maker</option></select>
+    <select id="s-ok"><option value="real">save.ok: real</option><option value="yes">save.ok: true</option><option value="no">save.ok: false</option></select>
+    <select id="s-21"><option value="on">2.1 modules present</option><option value="off">2.1 modules missing</option></select>
+    <select id="s-spirit"><option value="on">spirit art present</option><option value="off">spirit art missing</option></select>
+    <select id="s-forks"><option value="keep">dataset: as recorded</option><option value="0">dataset: 0 forks</option><option value="166">dataset: 166 forks</option><option value="1200">dataset: 1,200 forks</option><option value="3200">dataset: 3,200 forks</option></select>
+    <select id="s-23"><option value="on">2.3 engine present</option><option value="off">2.3 engine missing</option></select>
+    <select id="s-runs"><option value="keep">runs: as recorded</option><option value="0">runs: none</option><option value="3">runs: 3</option><option value="60">runs: 60</option></select>
+    <select id="s-next"><option value="first">next walk: the first</option><option value="calm-first|streak">next: quiet wood first, streak</option><option value="calm-first|flat">next: quiet wood first, steady</option><option value="chase-first|streak">next: dark first, streak</option><option value="chase-first|flat">next: dark first, steady</option></select>
+    <b>Box</b>
+    <select id="s-size"><option value="auto">auto</option><option value="872x545">872 x 545</option><option value="340x425">340 x 425</option><option value="560x350">560 x 350</option><option value="280x350">280 x 350</option><option value="fluid">fluid (real page CSS)</option></select>
+    <select id="s-scene"><option value="">day</option><option value="night">night</option><option value="flat">plain green</option></select>
+    <button id="b-test">Run self-test</button>
+  </div>
+
+  <div id="screen" class="pix">
+    <div class="t-scene" id="scene"></div>
+    <div id="toasts"></div>
+    <div id="overlay" hidden></div>
+  </div>
+
+  <div class="t-log" id="log">Log</div>
+  <section id="dataset" style="margin:900px 4px 40px;padding:12px;border:1px dashed #b9a98a;font:14px/1.4 var(--body)">Stand-in for the page's own dataset section (id "dataset"). The link in Your dataset scrolls here.</section>
+</div>
+
+<script src="../js/core.js"></script>
+<script src="../js/art.js" onerror="void 0"></script>
+<script src="../js/meta.js"></script>
+<script>
+(function(){
+'use strict';
+const DL = window.DL, $ = s => document.querySelector(s);
+const logEl = $('#log');
+function log(){ const t = Array.prototype.map.call(arguments, a => typeof a === 'string' ? a : JSON.stringify(a)).join(' '); logEl.textContent = t + '\n' + logEl.textContent.slice(0, 6000); }
+
+/* ---------- a fake game ---------- */
+/* stub.maker: null or a mark. stub.owner: DL.maker.isOwner(). stub.ok: null (ask the real probe), true or false. */
+const stub = { maker:null, owner:false, ok:null, setShadowCalls:[], formCalls:[],
+  /* 2.3: rec is the recording switch, emit says whether the fake game announces data:change (the real one does),
+     next is what DL.game.nextWalk() returns, reading overrides DL.game.reading() when it is not undefined */
+  rec:true, emit:true, next:{ first:true, order:'calm-first', pay:'streak' }, reading:undefined, exCalls:[], delCalls:[], recCalls:[], runN:0 };
+const MARKS = {
+  low:  () => ({ best:{ walk:700, deep:400, daily:{ day:DL.todayKey(), score:900 } }, fit:{ k:11.2, A1:1.1, A2:.7, tR:.31 }, beast:'OWL', legends:[], day:DL.todayKey() }),
+  high: () => ({ best:{ walk:2795, deep:4120, daily:{ day:DL.todayKey(), score:2310 } }, fit:{ k:16.4, A1:1.3, A2:.8, tR:.28 }, beast:'HERON', legends:['DRAGON'], day:DL.todayKey() })
+};
+function lastFit(){ const w = DL.save.get().runs; for(let i = w.length - 1; i >= 0; i--){ const r = w[i]; if(r && r.mode === 'walk' && r.k && r.A1 && r.A2 && r.tR) return { k:+r.k, A1:+r.A1, A2:+r.A2, tR:+r.tR, beast:r.beast || null }; } return null; }
+/* the same rules as the real game.js (2.2) */
+function shadowInfo(){
+  const st = DL.save.get().settings, you = lastFit(), mk = stub.maker && stub.maker.fit ? stub.maker : null, options = [], G = DL.GUIDES || {};
+  if(you) options.push('you'); if(mk) options.push('maker'); options.push('guide', 'off');
+  const guide = G[st.guide] ? st.guide : 'STAG';
+  let who = st.shadow || 'you';
+  if(options.indexOf(who) < 0) who = who === 'maker' && you ? 'you' : 'off';
+  let p = null, form = null;
+  if(who === 'you'){ p = you; form = DL.CREATURES[st.shadowForm] ? st.shadowForm : (you.beast || 'STAG'); }
+  else if(who === 'maker'){ p = mk.fit; form = mk.beast || 'STAG'; }
+  else if(who === 'guide'){ p = G[guide]; form = guide; }
+  return Object.assign({ who, options, form, guide }, p ? { k:p.k, A1:p.A1, A2:p.A2, tR:p.tR } : {});
+}
+function setShadow(who, g){ stub.setShadowCalls.push(g ? who + ':' + g : who); if(['you', 'maker', 'guide', 'off'].indexOf(who) < 0) return; DL.save.update(v => { v.settings.shadow = who; if(g && (DL.GUIDES || {})[g]) v.settings.guide = g; }); }
+function setShadowForm(id){ stub.formCalls.push(id); DL.save.update(v => { v.settings.shadowForm = DL.CREATURES[id] ? id : null; }); }
+/* the 2.1 game: null until there is a fit, no guides, no forms */
+function shadowInfo21(){
+  const you = lastFit(), mk = stub.maker && stub.maker.fit, options = [];
+  if(you) options.push('you'); if(mk) options.push('maker');
+  if(!options.length) return null;
+  options.push('off');
+  let who = DL.save.get().settings.shadow || 'you';
+  if(options.indexOf(who) < 0) who = who === 'maker' && you ? 'you' : 'off';
+  return { who, options };
+}
+DL.game = {
+  start(mode){ stub.started = mode; log('DL.game.start(' + mode + ')'); DL.meta.hide(); },
+  showReading(){ log('DL.game.showReading()'); },
+  shadowInfo, setShadow, setShadowForm
+};
+const realSpirit = DL.art && DL.art.spiritSVG;
+function setSpirit(on){ if(!DL.art) return; if(on){ if(realSpirit) DL.art.spiritSVG = realSpirit; } else delete DL.art.spiritSVG; }
+const makerStub = { mark(){ return stub.maker; }, isOwner(){ return stub.owner; }, beaten(){ return false; } };
+DL.maker = makerStub;
+const realOk = DL.save.ok, realBytes = DL.save.bytes;
+if(realOk) DL.save.ok = () => stub.ok == null ? realOk() : stub.ok;
+/* a tiny run recorder, so the data screen has something to count */
+/* an entry is a fork count (the 2.2 recorder) or a stored run {id, mode, day, hour, nth, forks, score, completed, aborted, excluded} */
+const runForks = r => typeof r === 'number' ? r : r.forks, runKept = r => typeof r === 'number' || !r.excluded;
+const fakeTrace = { runs:[], count(){ return this.runs.filter(runKept).length; }, forks(){ return this.runs.filter(runKept).reduce((a, r) => a + runForks(r), 0); },
+  exportText(){ return this.runs.filter(runKept).map((r, i) => ['{"type":"run","id":"r' + i + '"}'].concat(Array.from({ length:runForks(r) }, (_, k) => '{"type":"fork","run":"r' + i + '","n":' + (k + 1) + '}')).join('\n')).join('\n'); },
+  clear(){ this.runs = []; } };
+DL.trace = fakeTrace;
+/* ---------- the 2.3 engine, faked: the same rules as game.js and trace.js ---------- */
+const trace23 = {
+  enabled(){ return stub.rec; },
+  setEnabled(v){ stub.recCalls.push(!!v); stub.rec = !!v; DL.emit('data:change', {}); },
+  list(){ return fakeTrace.runs.map((r, i) => typeof r === 'number' ? { id:'n' + i, mode:'walk', day:DL.todayKey(), hour:9, nth:i + 1, forks:r, score:null, completed:true, aborted:false, excluded:false } : Object.assign({ excluded:false, aborted:false }, r)).reverse(); }
+};
+const saveRun = id => DL.save.get().runs.find(q => q && q.id === id) || null, traceRun = id => fakeTrace.runs.find(q => q && q.id === id) || null;
+const game23 = {
+  excludeRun(id, on){ stub.exCalls.push([id, on]); let hit = false;
+    if(saveRun(id)){ DL.save.update(v => { const r = v.runs.find(q => q && q.id === id); if(r){ if(on) r.x = 1; else delete r.x; } }); hit = true; }
+    const t = traceRun(id); if(t){ if(on) t.excluded = true; else delete t.excluded; hit = true; }
+    if(stub.emit) DL.emit('data:change', {}); return hit; },
+  deleteRun(id){ stub.delCalls.push(id); let hit = false;
+    if(saveRun(id)){ DL.save.update(v => { const r = v.runs.find(q => q && q.id === id); if(r) r.x = 1; }); hit = true; }
+    const i = fakeTrace.runs.findIndex(q => q && q.id === id); if(i >= 0){ fakeTrace.runs.splice(i, 1); hit = true; }
+    if(stub.emit) DL.emit('data:change', {}); return hit; },
+  isExcluded(id){ const r = saveRun(id); if(r) return !!r.x; const t = traceRun(id); return !!(t && t.excluded); },
+  nextWalk(){ return stub.next; },
+  /* pools the last five counted walks; the creature is the latest counted walk's, which is enough for the screens */
+  reading(){ if(stub.reading !== undefined) return stub.reading;
+    const w = DL.save.get().runs.filter(r => r && r.mode === 'walk' && !r.x && r.id && r.k).slice(-5); if(!w.length) return null;
+    const l = w[w.length - 1]; return { walks:w.length, forks:w.length * 60, firm:w.length >= 5, beast:l.beast || 'STAG', fit:{ k:l.k, A1:l.A1, A2:l.A2, tR:l.tR } }; },
+  pause(){ log('DL.game.pause()'); }
+};
+const on23 = () => typeof DL.game.excludeRun === 'function';
+function set23(on){
+  Object.keys(trace23).forEach(k => { if(on) fakeTrace[k] = trace23[k]; else delete fakeTrace[k]; });
+  Object.keys(game23).forEach(k => { if(on) DL.game[k] = game23[k]; else delete DL.game[k]; });
+}
+/* n stored runs for the list: a mix of paths, one that was left early, one that is left out */
+function seedRuns(n){
+  const d0 = new Date(), modes = ['walk', 'walk', 'deep', 'daily'];
+  fakeTrace.runs = Array.from({ length:n }, (_, i) => { const age = n - 1 - i, d = new Date(d0.getTime() - Math.floor(age / 3) * 86400000), md = modes[i % 4];
+    const r = { id:'seed' + (i + 1), mode:md, day:DL.todayKey(d), hour:(8 + i * 5) % 24, nth:i + 1, forks:md === 'walk' ? 60 : md === 'daily' ? 24 : 12 + (i * 7) % 30, score:400 + (i * 137) % 1900, completed:md !== 'deep', aborted:false };
+    if(n >= 3 && i === n - 2){ r.aborted = true; r.completed = false; r.forks = 17; r.score = 140; }
+    if(n >= 3 && i === n - 3) r.excluded = true;
+    return r; });
+}
+set23(true);
+/* taking the 2.1 pieces away and putting them back */
+const KEEP21 = { TIERS:DL.TIERS, TIER_ORDER:DL.TIER_ORDER, LEGENDS:DL.LEGENDS, CODEX_ORDER:DL.CODEX_ORDER, tierOf:DL.tierOf, LEGEND_RULES:DL.LEGEND_RULES, DRAGON:DL.CREATURES.DRAGON, PHOENIX:DL.CREATURES.PHOENIX };
+const TIER_OF = {}; Object.keys(DL.CREATURES).forEach(id => { TIER_OF[id] = DL.CREATURES[id].tier; });
+function set21(on){
+  ['TIERS', 'TIER_ORDER', 'LEGENDS', 'CODEX_ORDER', 'tierOf', 'LEGEND_RULES'].forEach(k => { if(on){ if(KEEP21[k] !== undefined) DL[k] = KEEP21[k]; } else delete DL[k]; });
+  ['DRAGON', 'PHOENIX'].forEach(id => { if(on){ if(KEEP21[id]) DL.CREATURES[id] = KEEP21[id]; } else delete DL.CREATURES[id]; });
+  Object.keys(DL.CREATURES).forEach(id => { if(on){ if(TIER_OF[id] !== undefined) DL.CREATURES[id].tier = TIER_OF[id]; } else delete DL.CREATURES[id].tier; });
+  if(on){ DL.maker = makerStub; DL.game.shadowInfo = shadowInfo; DL.game.setShadow = setShadow; DL.game.setShadowForm = setShadowForm; setSpirit(true); if(realOk) DL.save.ok = () => stub.ok == null ? realOk() : stub.ok; if(realBytes) DL.save.bytes = realBytes; DL.trace = fakeTrace; }
+  else { delete DL.maker; delete DL.game.shadowInfo; delete DL.game.setShadow; delete DL.game.setShadowForm; setSpirit(false); delete DL.save.ok; delete DL.save.bytes; delete DL.trace; }
+}
+['mission:done', 'rank:up', 'unlock', 'medal', 'best', 'codex:new', 'equip', 'maker:beat'].forEach(n => DL.on(n, p => log(n, p)));
+
+/* ---------- box size ---------- */
+const scr = $('#screen'), wrap = $('#wrap');
+function setSize(v){
+  if(v === 'auto') v = innerWidth >= 920 ? '872x545' : 'fluid';
+  if(v === 'fluid'){ scr.classList.remove('t-fixed'); scr.style.width = scr.style.height = ''; wrap.classList.remove('t-wide'); }
+  else { const p = v.split('x'); scr.classList.add('t-fixed'); scr.style.width = p[0] + 'px'; scr.style.height = p[1] + 'px'; wrap.classList.toggle('t-wide', +p[0] > innerWidth - 40); }
+}
+$('#s-size').addEventListener('change', e => setSize(e.target.value));
+$('#s-scene').addEventListener('change', e => { $('#scene').className = 't-scene ' + e.target.value; });
+setSize('auto');
+
+/* ---------- a small copy of the game's rules, enough to make honest event streams ---------- */
+const COHS = [.05, .1, .2, .4, .8], DEEP_C = [.64, .4, .25, .16, .1, .064, .04], DAILY_W = { '0.8':1, '0.4':1, '0.2':1.2, '0.1':1.5, '0.05':2 };
+const speed = (rt, span) => DL.clamp(1 - rt / span, 0, 1);
+const PLAYERS = {
+  novice:  { p:{ '0.05':.58, '0.1':.68, '0.2':.84, '0.4':.95, '0.8':.99 }, rt:[.75, 1.25], chaseRt:[.55, .9] },
+  good:    { p:{ '0.05':.78, '0.1':.9,  '0.2':.98, '0.4':1,   '0.8':1 },   rt:[.5, .8],    chaseRt:[.42, .62] },
+  bad:     { p:{ '0.05':.5,  '0.1':.52, '0.2':.6,  '0.4':.72, '0.8':.85 }, rt:[.9, 1.6],   chaseRt:[.7, 1.2] },
+  perfect: { p:null, rt:[.4, .4], chaseRt:[.4, .4] }
+};
+let simSeed = 1;
+/* o: {mode, player, first, beast, practice, maxForks (deep: answer right until this fork, then wrong), seed, caught,
+       legend ('DRAGON'|'PHOENIX'), shadow ({who, by, fell, guide, form, matched}: the shadow finishes `by` lights behind the player,
+       or ahead when negative; for a guide, matched is worked out from the reading unless it is given)} */
+function simRun(o){
+  const mode = o.mode || 'walk', pl = PLAYERS[o.player || 'novice'], r = DL.rng(o.seed || (simSeed++ * 7919)), ev = [];
+  const practice = !!o.practice;
+  const seed = mode === 'daily' ? DL.hash('driftlight-daily-' + DL.todayKey()) : ((r() * 4294967296) >>> 0);
+  const R = { score:0, forks:0, right:0, streak:0, bestStreak:0, maxMult:1, lastM:1, flamesLost:0, caught:0, fastRight:0, hardRight:0, calmWrong:0, perfectCalm:false, grid:[], fever:false };
+  const emit = (n, p) => ev.push([n, p]);
+  emit('run:start', { mode, seed, practice });
+  const stages = mode === 'walk' ? (o.first ? ['learn'] : []).concat(['calm', 'chase']) : [mode];
+  let dur = 0, ended = false;
+  for(const id of stages){
+    if(ended) break;
+    let q;
+    if(id === 'learn') q = [.8, .8, .4, .4, .2].map((c, i) => ({ c, dir:i % 2 ? 1 : -1 }));
+    else if(id === 'daily'){ const dr = DL.rng(seed); q = []; [[.05, 4], [.1, 5], [.2, 6], [.4, 5], [.8, 4]].forEach(a => { for(let i = 0; i < a[1]; i++) q.push({ c:a[0], dir:i % 2 ? 1 : -1 }); }); DL.shuffle(q, dr); }
+    else if(id === 'deep') q = null;
+    else { q = []; for(const c of COHS) for(const d of [-1, 1]) for(let k = 0; k < 3; k++) q.push({ c, dir:d }); DL.shuffle(q, r); }
+    const S = { flames:3, gap:.75, right:0, total:q ? q.length : 0 };
+    const mult = () => (id === 'learn' || id === 'daily') ? 1 : Math.min(5, 1 + Math.floor(R.streak / 4));
+    const setMult = () => { const m = mult(); if(m !== R.lastM){ R.lastM = m; R.maxMult = Math.max(R.maxMult, m); emit('mult', { m }); const f = m >= 5; if(f !== R.fever){ R.fever = f; emit('fever', { on:f }); } } };
+    emit('stage:start', { mode, stage:id, forks:S.total });
+    for(let i = 0; q ? i < q.length : true; i++){
+      let cur;
+      if(id === 'deep'){ const level = Math.min(6, Math.floor(R.forks / 6)); cur = { c:DEEP_C[level], dir:r() < .5 ? -1 : 1, level }; }
+      else cur = q[i];
+      /* a scripted catch in the chase */
+      if(id === 'chase' && o.caught && i === 12){ R.streak = 0; setMult(); R.caught++; R.score = Math.max(0, R.score - 12); emit('miss', { kind:'caught' }); }
+      let ok, rt;
+      const span = (id === 'chase' || id === 'deep') ? pl.chaseRt : pl.rt; rt = span[0] + r() * (span[1] - span[0]);
+      if(id === 'deep' && o.maxForks != null) ok = R.forks < o.maxForks;
+      else if(id === 'learn') ok = true;
+      else ok = pl.p ? r() < pl.p[String(cur.c)] : true;
+      if(id === 'deep' && o.maxForks == null && pl.p) ok = r() < Math.min(.99, .55 + cur.c * 1.4) * (o.player === 'bad' ? .8 : 1);
+      rt = Math.round(rt * 1000) / 1000; dur += rt + 1.2;
+      R.forks++; let pts = 0;
+      if(ok){
+        R.right++; S.right++; R.streak++; R.bestStreak = Math.max(R.bestStreak, R.streak);
+        const m = mult();
+        if(id === 'learn') pts = 5; else if(id === 'calm') pts = 10 * m;
+        else if(id === 'chase') pts = Math.round((6 + 10 * speed(rt, 1.5)) * m);
+        else if(id === 'deep') pts = Math.round((6 + 4 * cur.level) * (1 + speed(rt, 1.5)) * m);
+        else pts = Math.round((30 + 70 * speed(rt, 1.5)) * (DAILY_W[String(cur.c)] || 1));
+        if(rt < .6) R.fastRight++; if(cur.c <= .1) R.hardRight++;
+        R.score += pts; setMult();
+      } else {
+        R.streak = 0; setMult();
+        if(id === 'calm'){ S.flames--; R.flamesLost++; R.calmWrong++; emit('flame', { flames:Math.max(0, S.flames) }); if(S.flames <= 0){ R.score = Math.max(0, R.score - 15); S.flames = 3; emit('flame', { flames:3 }); } }
+        else if(id === 'deep'){ S.flames--; R.flamesLost++; emit('flame', { flames:Math.max(0, S.flames) }); if(S.flames <= 0) ended = true; }
+      }
+      if(id === 'deep' && !ended && R.forks % 10 === 0 && S.flames < 3){ S.flames++; emit('flame', { flames:S.flames }); }
+      if(id === 'daily') R.grid.push(ok ? (rt < .7 ? 2 : 1) : 0);
+      emit('fork', { mode, stage:id, n:R.forks, c:cur.c, dir:cur.dir, choice:ok ? cur.dir : -cur.dir, ok, rt, pts, streak:R.streak, mult:mult(), flames:S.flames, gap:S.gap, score:R.score });
+      if(ended) break;
+    }
+    if(!ended){ emit('stage:end', { mode, stage:id, right:S.right, total:S.total, score:R.score }); if(id === 'calm') R.perfectCalm = R.calmWrong === 0; }
+  }
+  const walk = mode === 'walk';
+  const fit = walk ? { k:o.k || +(8 + r() * 10).toFixed(2), A1:1, A2:.6, tR:.33 } : null;
+  const result = { mode, seed, practice, completed:mode !== 'deep', score:R.score, forks:R.forks, right:R.right, bestStreak:R.bestStreak, maxMult:R.maxMult,
+    flamesLost:R.flamesLost, caught:R.caught, fastRight:R.fastRight, hardRight:R.hardRight, perfectCalm:R.perfectCalm, durationS:Math.round(dur * 10) / 10,
+    fit, beast:walk ? (o.beast || 'STAG') : null, prevBest:DL.meta.best(mode), grid:R.grid.slice(),
+    legend:o.legend || null, shadow:o.shadow ? { who:o.shadow.who || 'you', form:o.shadow.form || o.shadow.guide || null, guide:o.shadow.guide || null,
+      matched:o.shadow.who === 'guide' ? (o.shadow.matched !== undefined ? o.shadow.matched : (walk ? (o.beast || 'STAG') === o.shadow.guide : null)) : null,
+      score:Math.max(0, R.score - (o.shadow.by || 0)), beat:(o.shadow.by || 0) > 0, fell:o.shadow.fell == null ? null : o.shadow.fell } : null };
+  /* 2.3: every run has an id, a walk has a kind, and the pooled reading is added at the end (see finish) */
+  if(on23() && !o.bare){ result.id = o.id || 'run' + (++stub.runN); result.recorded = stub.rec; result.order = walk ? (o.order || 'calm-first') : null; result.pay = walk ? (o.pay || 'streak') : null; result.reading = null; if(o.reading !== undefined) result._reading = o.reading; }
+  return { events:ev, result };
+}
+/* what the game does at the end of a run */
+function finish(result){
+  if(!result.practice) DL.save.update(s => { s.runs.push({ id:result.id, t:Date.now(), mode:result.mode, score:result.score, forks:result.forks, right:result.right, k:result.fit ? result.fit.k : null, A1:result.fit ? 1 : null, A2:result.fit ? .6 : null, tR:result.fit ? .33 : null, beast:result.beast, legend:result.legend || null }); s.runs = s.runs.slice(-40); });
+  if(result.id){ if(stub.rec && DL.trace === fakeTrace) fakeTrace.runs.push({ id:result.id, mode:result.mode, day:DL.todayKey(), hour:new Date().getHours(), nth:fakeTrace.runs.length + 1, forks:result.forks, score:result.score, completed:!!result.completed, aborted:false }); }
+  else if(!result.practice && DL.trace === fakeTrace) fakeTrace.runs.push(result.forks);
+  if(result.id && result.mode === 'walk'){ result.reading = result._reading !== undefined ? result._reading : game23.reading(); delete result._reading; }
+  DL.emit('run:end', result);
+}
+function feedNow(o){ const s = simRun(o); for(const e of s.events) DL.emit(e[0], e[1]); finish(s.result); return s.result; }
+let playing = 0;
+function play(o){
+  const token = ++playing, s = simRun(o); let i = 0;
+  DL.meta.hide();
+  (function step(){
+    if(token !== playing) return;
+    let n = 0;
+    while(i < s.events.length){ const e = s.events[i++]; DL.emit(e[0], e[1]); if(e[0] === 'fork' && ++n >= 1) break; }
+    if(i < s.events.length) setTimeout(step, o.fast ? 8 : 45);
+    else setTimeout(() => { if(token !== playing) return; finish(s.result); DL.meta.showSummary(s.result); log('run:end', s.result); }, 250);
+  })();
+}
+
+/* ---------- jumps ---------- */
+function makeState(doneIds, o){
+  const pool = DL.meta._dev.pool, stars = pool.filter(d => doneIds.indexOf(d.id) >= 0).reduce((a, d) => a + d.stars, 0);
+  const daily = {}, d0 = new Date();
+  for(let i = 1; i <= o.days; i++){ const d = new Date(d0.getTime() - i * 86400000 * (i % 3 === 0 ? 2 : 1)); daily[DL.todayKey(d)] = { score:900 + i * 70, right:17 + (i % 5), forks:24, grid:[], medal:0 }; }
+  DL.save.update(s => {
+    s.meta = { v:1, stars, done:doneIds.slice(), unlocks:['mode#deep'], equip:{}, best:o.best, medals:o.medals, codex:o.codex,
+      stats:{ runs:o.runs, walks:o.walks, forks:o.runs * 48, right:Math.round(o.runs * 48 * .84), fast:o.runs * 14, hard:o.runs * 9, lights:o.lights, bestStreak:o.streak, days:o.days + 3, dailyDays:Object.keys(daily).length, lastDay:'' },
+      daily, lastMode:o.lastMode, lastCore:o.lastMode, missions:[] };
+    s.runs = []; const r = DL.rng(o.runs);
+    for(let i = 0; i < Math.min(o.walks, 24); i++) s.runs.push({ t:Date.now() - (30 - i) * 86400000, mode:'walk', score:900 + i * 40, forks:60, right:50, k:+(7 + i * .35 + r() * 3).toFixed(2), A1:1, A2:.6, tR:.33, beast:'OWL' });
+  });
+}
+const ids = (pre, n) => DL.meta._dev.pool.filter(d => d.id[0] === pre).slice(0, n).map(d => d.id);
+function jumpMid(){
+  makeState(ids('s', 8).concat(ids('m', 6), ids('l', 3)), { days:5, runs:22, walks:9, lights:21400, streak:14, lastMode:'deep',
+    best:{ walk:1480, deep:720, daily:1260 }, medals:{ walk:1, deep:0, daily:0 },
+    codex:{ OWL:{ n:4, first:'2026-11-30' }, STAG:{ n:3, first:'2026-12-01' }, FOX:{ n:1, first:'2026-12-04' }, OTTER:{ n:1, first:'2026-12-07' } } });
+}
+function jumpLate(){
+  const all = DL.meta._dev.pool.map(d => d.id).filter(id => ['l12', 'l15', 'l16', 'l14'].indexOf(id) < 0);
+  const codex = {}; ['CAT', 'OWL', 'TORTOISE', 'OTTER', 'STAG', 'HERON', 'HARE', 'FOX'].forEach((id, i) => { codex[id] = { n:9 - i, first:'2026-11-' + (10 + i) }; });
+  makeState(all, { days:38, runs:140, walks:61, lights:187300, streak:19, lastMode:'walk', best:{ walk:2640, deep:1710, daily:2110 }, medals:{ walk:3, deep:2, daily:2 }, codex });
+}
+
+/* ---------- buttons ---------- */
+$('#b-title').onclick = () => { playing++; DL.save.reset(); fakeTrace.clear(); DL.meta._dev.menu(false); DL.meta._dev.state(); DL.meta.showHub(); log('fresh save: the title'); };
+$('#b-hub').onclick = () => { playing++; DL.meta.showHub(); };
+$('#b-legend').onclick = () => play({ mode:'walk', player:'perfect', beast:'SPARROW', legend:'DRAGON', shadow:{ who:'you', by:310 }, fast:true });
+$('#b-g-match').onclick = () => play({ mode:'walk', player:'good', beast:'HERON', shadow:{ who:'guide', guide:'HERON', by:-140 }, fast:true });
+$('#b-g-near').onclick = () => play({ mode:'walk', player:'good', beast:'OTTER', shadow:{ who:'guide', guide:'STAG', by:90 }, fast:true });
+$('#b-g-far').onclick = () => play({ mode:'walk', player:'good', beast:'CAT', shadow:{ who:'guide', guide:'SPARROW', by:90 }, fast:true });
+$('#b-g-deep').onclick = () => play({ mode:'deep', player:'good', maxForks:28, shadow:{ who:'guide', guide:'FOX', by:-60, fell:19 }, fast:true });
+$('#b-attract').onclick = () => { playing++; if(DL.meta._dev.screen() !== 'title'){ DL.save.reset(); fakeTrace.clear(); DL.meta._dev.menu(false); DL.meta._dev.state(); DL.meta.showHub(); } DL.emit('attract', { step:'watch', dir:-1 }); setTimeout(() => DL.emit('attract', { step:'go', dir:-1 }), 2200); };
+$('#s-spirit').addEventListener('change', e => { setSpirit(e.target.value === 'on'); DL.meta.showHub(); log('spirit art ' + e.target.value); });
+$('#s-forks').addEventListener('change', e => { const v = e.target.value; if(v !== 'keep'){ const n = +v; fakeTrace.runs = []; for(let left = n; left > 0; left -= 60) fakeTrace.runs.push(Math.min(60, left)); } DL.meta.showHub(); log('dataset: ' + fakeTrace.forks() + ' forks in ' + fakeTrace.count() + ' runs'); });
+$('#b-phoenix').onclick = () => play({ mode:'deep', player:'good', maxForks:41, legend:'PHOENIX', shadow:{ who:stub.maker ? 'maker' : 'you', by:-120, fell:23 }, fast:true });
+document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { playing++; DL.meta.showHub(); const o = $('#overlay'), fm = o.querySelector('[data-act="fullmenu"]'); if(fm) fm.click(); const nb = o.querySelector('[data-panel="' + b.getAttribute('data-open') + '"]'); if(nb) nb.click(); }; });
+$('#s-maker').addEventListener('change', e => { const v = e.target.value; stub.owner = v === 'owner'; stub.maker = v === 'none' ? null : MARKS[v === 'low' ? 'low' : 'high'](); DL.emit('maker:ready', { mark:stub.maker }); log('maker stub: ' + v); });
+$('#s-ok').addEventListener('change', e => { const v = e.target.value; stub.ok = v === 'real' ? null : v === 'yes'; log('save.ok stub: ' + v); });
+$('#s-21').addEventListener('change', e => { set21(e.target.value === 'on'); DL.meta._dev.state(); DL.meta.showHub(); log('2.1 modules ' + e.target.value); });
+$('#b-first').onclick = () => { DL.save.reset(); play({ mode:'walk', player:'novice', first:true, beast:'OTTER', seed:11, k:9.4 }); };
+$('#b-walk').onclick = () => play({ mode:'walk', player:'good', beast:'OWL', fast:true });
+$('#b-deep-good').onclick = () => { if(!DL.meta.unlocked('mode:deep')) log('note: the Deep Wood is still locked in this save; feeding the run anyway'); play({ mode:'deep', player:'good', maxForks:31, fast:true }); };
+$('#b-deep-bad').onclick = () => play({ mode:'deep', player:'bad', maxForks:4, fast:true });
+$('#b-daily').onclick = () => play({ mode:'daily', player:'good', practice:DL.meta.dailyDone(), fast:true });
+$('#b-toast').onclick = () => { playing++; DL.meta.hide(); DL.meta._dev.force(['s02', 'm01', 'l01']); DL.emit('run:start', { mode:'walk', seed:1, practice:false }); for(let i = 1; i <= 16; i++) DL.emit('fork', { mode:'walk', stage:'calm', n:i, c:.4, dir:1, choice:1, ok:true, rt:.5, pts:10, streak:i, mult:1, flames:3, gap:.7, score:i * 10 }); };
+$('#b-r1').onclick = () => { DL.save.reset(); fakeTrace.clear(); play({ mode:'walk', player:'novice', first:true, beast:'OTTER', seed:11, k:9.4, fast:true }); };
+$('#b-r3').onclick = () => play({ mode:'walk', player:'good', beast:'OTTER', order:'chase-first', pay:'flat', reading:{ walks:3, forks:180, firm:false, beast:'HERON', fit:{ k:12.1, A1:1.1, A2:.7, tR:.31 } }, shadow:{ who:'you', by:120 }, fast:true });
+$('#b-r5').onclick = () => play({ mode:'walk', player:'good', beast:'FOX', order:'calm-first', pay:'streak', reading:{ walks:5, forks:300, firm:true, beast:'STAG', fit:{ k:12.6, A1:1.0, A2:.9, tR:.3 } }, fast:true });
+$('#b-norec').onclick = () => { stub.rec = false; play({ mode:'walk', player:'good', beast:'OWL', fast:true }); log('recording is off (switch it back in Your dataset)'); };
+$('#s-23').addEventListener('change', e => { set23(e.target.value === 'on'); DL.meta.showHub(); log('2.3 engine ' + e.target.value); });
+$('#s-runs').addEventListener('change', e => { const v = e.target.value; if(v !== 'keep') seedRuns(+v); DL.emit('data:change', {}); DL.meta.showHub(); log('stored runs: ' + fakeTrace.runs.length); });
+$('#s-next').addEventListener('change', e => { const v = e.target.value.split('|'); stub.next = v.length === 2 ? { first:false, order:v[0], pay:v[1] } : { first:true, order:'calm-first', pay:'streak' }; DL.save.update(s => { if(s.meta) s.meta.lastMode = 'walk'; }); DL.meta._dev.state(); DL.meta.showHub(); log('next walk: ' + e.target.value); });
+$('#b-mid').onclick = () => { playing++; jumpMid(); DL.meta.showHub(); };
+$('#b-late').onclick = () => { playing++; jumpLate(); DL.meta.showHub(); };
+$('#b-reset').onclick = () => { playing++; DL.save.reset(); DL.meta.showHub(); log('save reset'); };
+$('#b-test').onclick = () => { const r = window.metaSelfTest(); log(r.filter(x => !x.ok).length ? 'SELF-TEST FAILURES ' + JSON.stringify(r.filter(x => !x.ok), null, 1) : 'self-test: all ' + r.length + ' checks passed'); };
+
+/* ---------- self-test ---------- */
+window.metaSelfTest = function(){
+  const out = [], ok = (name, cond, detail) => { out.push({ name, ok:!!cond, detail:detail === undefined ? '' : (typeof detail === 'string' ? detail : JSON.stringify(detail)) }); };
+  const KEY = 'driftlight.v2'; let backup = null; try{ backup = localStorage.getItem(KEY); }catch(e){}
+  const realToday = DL.todayKey, realErr = console.error; let fakeDay = null, errors = [];
+  DL.todayKey = d => (fakeDay && !d) ? fakeDay : realToday(d);
+  console.error = function(){ errors.push(Array.prototype.map.call(arguments, String).join(' ')); };
+  const seen = []; const offs = ['mission:done', 'rank:up', 'unlock', 'medal', 'best', 'codex:new', 'maker:beat'].map(n => DL.on(n, p => seen.push([n, p])));
+  const got = n => seen.filter(x => x[0] === n).map(x => x[1]);
+  const stub0 = { maker:stub.maker, owner:stub.owner, ok:stub.ok }, trace0 = fakeTrace.runs.slice(), shadow0 = DL.save.get().settings.shadow;
+  const s23 = { rec:stub.rec, emit:stub.emit, next:stub.next, reading:stub.reading };
+  set21(true); set23(false);     /* everything up to the 2.3 block runs against a 2.2 engine: no ids, no list, no switch */
+  const fresh = () => { DL.save.reset(); seen.length = 0; fakeDay = null; stub.maker = null; stub.owner = false; stub.ok = null; stub.setShadowCalls.length = 0; stub.formCalls.length = 0; stub.started = null; fakeTrace.clear(); DL.meta._dev.menu(false);
+    stub.rec = true; stub.emit = true; stub.next = { first:true, order:'calm-first', pay:'streak' }; stub.reading = undefined; stub.exCalls.length = 0; stub.delCalls.length = 0; stub.recCalls.length = 0; return DL.meta._dev.state(); };
+  const dev = DL.meta._dev, pool = dev.pool, st = () => dev.state();
+  const ov = $('#overlay');
+  /* the full hub, whether or not this save still gets the title */
+  const hub = () => { DL.meta.showHub(); const b = ov.querySelector('[data-act="fullmenu"]'); if(b) b.click(); };
+  const openPanel = name => { hub(); const b = ov.querySelector('[data-panel="' + name + '"]'); if(b) b.click(); };
+  const txt = el => (el || ov).textContent.replace(/\s+/g, ' ').trim();
+  const byTier = t => DL.CREATURE_ORDER.filter(id => DL.tierOf(id) === t);
+  const NEW_IDS = ['m18', 'm19', 'm20', 'l17', 'l18', 'l19', 'l20'], CONDITIONAL = ['m19', 'm20', 'l17', 'l18', 'l19', 'l20'];
+  const segLabels = () => Array.from(ov.querySelectorAll('.m-race .m-seg .m-lw')).map(txt).join('|');
+  playing++;
+  try{
+    /* shape of the ladder and the pool */
+    ok('12 ranks', dev.ranks.length === 12);
+    ok('rank thresholds rise and start close', dev.ranks.every((r, i) => i === 0 || r.at > dev.ranks[i - 1].at) && dev.ranks[1].at <= 3 && (dev.ranks[2].at - dev.ranks[1].at) <= (dev.ranks[11].at - dev.ranks[10].at));
+    ok('one unlock per rank after the first', dev.ranks.slice(1).every(r => !!r.unlock) && new Set(dev.ranks.slice(1).map(r => r.unlock)).size === 11);
+    ok('pool is about 54 missions', pool.length >= 50 && pool.length <= 58, pool.length);
+    ok('the six 2.1 missions and the guide mission are in the pool', NEW_IDS.every(id => pool.some(d => d.id === id)), pool.filter(d => NEW_IDS.indexOf(d.id) >= 0).map(d => d.id + ' ' + d.stars + ' ' + d.text));
+    { const total = pool.reduce((a, d) => a + d.stars, 0), sure = pool.filter(d => CONDITIONAL.indexOf(d.id) < 0).reduce((a, d) => a + d.stars, 0);
+      ok('star total is 113', total === 113, total);
+      ok('rank 12 is reachable without any mission that depends on a shadow, a tier or the maker', sure >= dev.ranks[11].at, sure + ' of ' + dev.ranks[11].at); }
+    ok('mission ids unique, stars 1 to 3, three tiers', new Set(pool.map(d => d.id)).size === pool.length && pool.every(d => d.stars >= 1 && d.stars <= 3 && d.tier >= 0 && d.tier <= 2));
+    ok('pool holds enough stars for the top rank', pool.reduce((a, d) => a + d.stars, 0) >= dev.ranks[11].at, pool.reduce((a, d) => a + d.stars, 0));
+    ok('no em dashes or exclamation marks in mission text', pool.every(d => !/[—!]/.test(d.text)));
+
+    /* fresh save */
+    let m = fresh();
+    ok('fresh save: three missions, one per tier', m.missions.length === 3 && m.missions.every((a, i) => a && pool.find(d => d.id === a.id).tier === i), m.missions);
+    ok('fresh save: no mission for the locked Deep Wood', m.missions.every(a => !pool.find(d => d.id === a.id).req));
+    ok('fresh save: Deep Wood locked, walk and daily open', !DL.meta.unlocked('mode:deep') && DL.meta.unlocked('mode:walk') && DL.meta.unlocked('mode:daily'));
+    const eq0 = DL.meta.equipped();
+    ok('equipped() has cloak, lantern, biome and they are unlocked', !!eq0.cloak && !!eq0.lantern && eq0.biome === 'wood' && DL.meta.unlocked('cloak:' + eq0.cloak) && DL.meta.unlocked('lantern:' + eq0.lantern), eq0);
+    ok('best() is 0 and dailyDone() is false on a fresh save', DL.meta.best('walk') === 0 && DL.meta.best('deep') === 0 && DL.meta.dailyDone() === false);
+    /* the title: what a player with no finished run sees */
+    DL.meta.showHub();
+    ok('showHub un-hides the overlay', ov.hidden === false);
+    ok('fresh save: showHub shows the title, not the hub', dev.screen() === 'title' && dev.isNew() && !!ov.querySelector('.m-title') && !ov.querySelector('.m-hub'));
+    ok('title: the logo and the hook line', txt(ov.querySelector('.m-logo')) === 'DRIFTLIGHT' && txt(ov.querySelector('.m-hook')) === 'Build your own drift-diffusion model, just by playing. Then race it.', txt(ov.querySelector('.m-hook')));
+    ok('title: one PLAY button, it starts the Long Walk and has focus', (() => { const b = ov.querySelectorAll('[data-act="play"]'); return b.length === 1 && b[0].hasAttribute('data-primary') && b[0].getAttribute('data-mode') === 'walk' && txt(b[0]) === 'PLAY' && document.activeElement === b[0]; })());
+    ok('title: nothing else but two small text buttons, MENU and HOW TO PLAY', ov.querySelectorAll('button').length === 3 && !ov.querySelector('.m-missions, .m-nav, .m-tile, .m-rank, .m-race, .panel') && txt(ov.querySelector('[data-act="fullmenu"]')) === 'MENU' && txt(ov.querySelector('.m-howlink')) === 'HOW TO PLAY', ov.querySelectorAll('button').length);
+    ok('title: three numbered steps under the hook', Array.from(ov.querySelectorAll('.m-steps li')).map(txt).join('|') === '1WATCH the lights|2TURN the way they drift|3CATCH more by being right, and fast' && (ov.querySelector('.m-hook').compareDocumentPosition(ov.querySelector('.m-steps')) & 4) === 4, Array.from(ov.querySelectorAll('.m-steps li')).map(txt).join('|'));
+    { const cap = ov.querySelector('.m-cap'), on = () => Array.from(ov.querySelectorAll('.m-step-on')).map(li => li.getAttribute('data-step')).join();
+      const quiet = !!cap && cap.hidden && on() === '';
+      DL.emit('attract', { step:'watch', dir:-1 }); const a = !cap.hidden && txt(cap) === 'THE LIGHTS DRIFT LEFT' && on() === 'watch';
+      DL.emit('attract', { step:'go', dir:-1 }); const b = !cap.hidden && txt(cap) === 'SO GO LEFT' && on() === 'go';
+      DL.emit('attract', { step:'watch', dir:1 }); const c = txt(cap) === 'THE LIGHTS DRIFT RIGHT'; DL.emit('attract', { step:'go', dir:1 }); const d = txt(cap) === 'SO GO RIGHT';
+      DL.emit('attract', { step:'<b>', dir:1 }); DL.emit('attract', { step:'go', dir:'<i>x</i>' }); DL.emit('attract', null); DL.emit('attract', { step:'watch', dir:0 });
+      ok('title: no caption until the demo speaks, then attract events caption it and light the step', quiet && a && b && c && d && txt(cap) === 'SO GO RIGHT' && !cap.querySelector('*'), { quiet, a, b, c, d, cap:txt(cap) });
+      ok('title: the caption is out of the way of screen readers and the steps are not', !!cap.closest('[aria-hidden="true"]') && !ov.querySelector('.m-steps').closest('[aria-hidden="true"]')); }
+    /* how to play */
+    ov.querySelector('.m-howlink').click();
+    { const body = ov.querySelector('.m-sheet-b'), t = txt(body);
+      ok('how to play opens from the title', dev.screen() === 'how' && txt(ov.querySelector('.m-sheet-t')) === 'HOW TO PLAY');
+      ok('how to play: the rule, the goal and what to come back for', Array.from(body.querySelectorAll('.m-sub')).map(txt).join('|') === 'THE RULE|THE GOAL|COME BACK FOR' &&
+        /Some lights wander at random\. Judge which way most are going, then press that side: A and D, the arrow keys, or tap a side\./.test(t) &&
+        /Catch as many lights as you can\. Right answers in a row multiply your catch, up to x5\. In the chase and the Deep Wood, faster right answers catch more\./.test(t) &&
+        /Beat your best, and your shadow\. At dawn the wood tells you which creature you decide like\. There are eleven to collect, and the rare ones take a different way of playing\./.test(t), t);
+      const b0 = scr.style.cssText, c0 = scr.className; scr.classList.add('t-fixed'); scr.style.width = '335px'; scr.style.height = '419px';
+      const fit = { sh:body.scrollHeight, ch:body.clientHeight, sw:body.scrollWidth, cw:body.clientWidth, play:!!body.querySelector('[data-act="play"]') };
+      ok('how to play: one screen with no scrolling at 375 wide (a 335 by 419 game box)', fit.sh <= fit.ch + 1 && fit.sw <= fit.cw && fit.play, fit);
+      scr.style.cssText = b0; scr.className = c0;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
+      ok('how to play: Escape or BACK returns to the title for a new player', dev.screen() === 'title'); }
+    { const cells = Array.from(ov.querySelectorAll('.m-scell'));
+      const want = byTier('common').concat(byTier('rare'), byTier('epic'), DL.LEGENDS).map(id => DL.TIERS[DL.tierOf(id)].color);
+      ok('title: eleven silhouettes', cells.length === 11 && cells.every(c => !!c.querySelector('.m-sil')), cells.length);
+      ok('title: frames carry the tier colours, rarest last, the two legends at the end', cells.map(c => c.style.getPropertyValue('--tc')).join() === want.join() && cells.slice(9).every(c => c.classList.contains('m-t-legendary')) && cells.slice(0, 9).every(c => !c.classList.contains('m-t-legendary')), cells.map(c => c.style.getPropertyValue('--tc')).join());
+      ok('title: caption and the LEGENDARY label', txt(ov.querySelector('.m-strip-cap')) === 'ELEVEN CREATURES. WHICH ONE ARE YOU?' && txt(ov.querySelector('.m-strip-leg')) === 'LEGENDARY'); }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
+    ok('title: Escape leaves it alone', dev.screen() === 'title');
+    ov.querySelector('[data-act="fullmenu"]').click();
+    ok('title: MENU opens the full hub', dev.screen() === 'hub' && !!ov.querySelector('.m-hub') && ov.querySelectorAll('.m-nav [data-panel]').length === 6 && Array.from(ov.querySelectorAll('.m-nav [data-panel]')).map(b => b.getAttribute('data-panel')).join() === 'how,codex,wardrobe,stats,settings,data');
+    ov.querySelector('.m-nav [data-panel="how"]').click(); ok('hub: HOW TO PLAY is in the menu row and its PLAY starts the Long Walk', dev.screen() === 'how' && (ov.querySelector('.m-how-play').click(), stub.started === 'walk')); DL.meta._dev.menu(true); DL.meta.showHub();
+    ok('hub: Deep Wood tile is a disabled button', (() => { const b = ov.querySelector('[data-act="play"][data-mode="deep"]'); return b && b.disabled; })());
+    ok('hub: primary button plays the Long Walk on a first visit', (() => { const b = ov.querySelector('[data-primary]'); return b && b.getAttribute('data-mode') === 'walk'; })());
+    ov.querySelector('[data-panel="codex"]').click(); ov.querySelector('[data-act="back"]').click();
+    ok('back from a panel returns to the full hub, not the title', dev.screen() === 'hub');
+    DL.meta.hide();
+    ok('hide() hides the overlay', ov.hidden === true);
+
+    /* first walk */
+    const r1 = feedNow({ mode:'walk', player:'novice', first:true, beast:'OTTER', seed:11 });
+    m = st();
+    ok('first walk completes at least one mission', got('mission:done').length >= 1, got('mission:done').map(x => x.id));
+    ok('first walk reaches rank 2', m.rank >= 2 && got('rank:up').some(x => x.rank === 2), { rank:m.rank, stars:m.stars });
+    ok('rank:up payload has rank and title', got('rank:up').every(x => typeof x.rank === 'number' && typeof x.title === 'string'));
+    ok('first walk unlocks the Deep Wood', DL.meta.unlocked('mode:deep') && got('unlock').some(x => x.id === 'mode:deep' && x.kind === 'mode'));
+    ok('rank 2 unlock event carries id, kind and name', got('unlock').some(x => x.kind === 'lantern' && /^lantern:/.test(x.id) && !!x.name), got('unlock'));
+    ok('the rank 2 lantern is now unlocked', got('unlock').filter(x => x.kind === 'lantern').every(x => DL.meta.unlocked(x.id)));
+    ok('first score emits best with prev 0', got('best').length === 1 && got('best')[0].mode === 'walk' && got('best')[0].score === r1.score && got('best')[0].prev === 0, got('best'));
+    ok('best(walk) is the first score', DL.meta.best('walk') === r1.score);
+    ok('creature goes into the codex and emits codex:new', got('codex:new').length === 1 && got('codex:new')[0].id === 'OTTER' && m.codex.OTTER.n === 1);
+    ok('stars match the missions done', m.stars === got('mission:done').reduce((a, x) => a + x.stars, 0), m.stars);
+    ok('lifetime stats count the walk', m.stats.forks === r1.forks && m.stats.right === r1.right && m.stats.walks === 1 && m.stats.runs === 1 && m.stats.days === 1, m.stats);
+    DL.meta.showHub();
+    ok('after one finished run showHub is the hub, not the title', dev.screen() === 'hub' && !dev.isNew() && !!ov.querySelector('.m-hub'));
+    DL.meta.showSummary(r1);
+    ok('showSummary shows a summary with one primary button', ov.hidden === false && ov.querySelectorAll('[data-primary]').length === 1 && !!ov.querySelector('.m-sum'));
+    ok('summary after a walk offers the reading', !!ov.querySelector('[data-act="reading"]'));
+    ok('showSummary does not count the run twice', st().stats.runs === 1 && st().stars === m.stars);
+    DL.meta.hide();
+
+    /* new best */
+    seen.length = 0;
+    const r2 = feedNow({ mode:'walk', player:'bad', beast:'OTTER', seed:5 });
+    ok('a lower score does not emit best', r2.score < r1.score ? got('best').length === 0 : true, [r1.score, r2.score]);
+    seen.length = 0;
+    const r3 = feedNow({ mode:'walk', player:'perfect', beast:'FOX', seed:6 });
+    ok('a new best emits best with the old best as prev', got('best').length === 1 && got('best')[0].score === r3.score && got('best')[0].prev === r1.score && DL.meta.best('walk') === r3.score, got('best'));
+    ok('a medal is emitted once per new tier', got('medal').length === 1 && got('medal')[0].mode === 'walk' && got('medal')[0].tier === DL.medalFor('walk', r3.score), got('medal'));
+    seen.length = 0;
+    feedNow({ mode:'walk', player:'perfect', beast:'FOX', seed:6 });
+    ok('the same score again emits neither best nor medal', got('best').length === 0 && got('medal').length === 0);
+
+    /* daily and practice */
+    m = fresh(); fakeDay = '2026-12-10';
+    const d1 = feedNow({ mode:'daily', player:'good', seed:3 });
+    ok('daily: dailyDone() turns true and the result is stored by date key', DL.meta.dailyDone() === true && st().daily['2026-12-10'] && st().daily['2026-12-10'].score === d1.score);
+    const share = dev.shareText('2026-12-10'), lines = share.split('\n');
+    ok('daily: share text first line', lines[0] === 'Driftlight 2026-12-10  ' + DL.fmt(d1.score), lines[0]);
+    ok('daily: three rows of eight squares, no link', lines.length === 4 && lines.slice(1).every(l => Array.from(l).length === 8 && /^[🟨🟩⬛]+$/.test(l)) && !/http|www|\//.test(share), share);
+    ok('daily: squares follow run:end.grid', lines.slice(1).join('') === d1.grid.map(v => v === 2 ? '🟨' : v === 1 ? '🟩' : '⬛').join(''));
+    const snap = JSON.stringify(st()); seen.length = 0;
+    const p1 = feedNow({ mode:'daily', player:'perfect', practice:true, seed:4 });
+    ok('practice daily changes nothing in save.meta', JSON.stringify(st()) === snap && p1.score > d1.score, { practice:p1.score, scored:d1.score });
+    ok('practice daily emits no progression events', seen.length === 0, seen.map(x => x[0]));
+    ok('practice daily leaves best(daily) alone', DL.meta.best('daily') === d1.score);
+    { const s = simRun({ mode:'daily', player:'perfect', seed:4 }); s.events[0][1].practice = undefined; s.result.practice = undefined; for(const e of s.events) DL.emit(e[0], e[1]); DL.emit('run:end', s.result);
+      ok('a second daily the same day is treated as practice even without the flag', JSON.stringify(st()) === snap); }
+    fakeDay = '2026-12-11';
+    { const before = JSON.stringify(st()); const s = simRun({ mode:'daily', player:'perfect', seed:4 }); s.result.practice = true; for(const e of s.events) DL.emit(e[0], e[1]); DL.emit('run:end', s.result);
+      ok('run:end practice:true undoes a run that started unflagged', JSON.stringify(st()) === before && DL.meta.dailyDone() === false); }
+    feedNow({ mode:'daily', player:'bad', seed:9 });
+    ok('a missed day costs nothing: days walked just counts up', st().stats.dailyDays === 2 && Object.keys(st().daily).length === 2);
+    DL.meta.showSummary(simRun({ mode:'daily', player:'bad', practice:true }).result);
+    fakeDay = null;
+
+    /* missions never repeat, never point at a locked mode */
+    m = fresh();
+    const doneIds = [], beasts = DL.CREATURE_ORDER; let clash = '', lockedShown = '';
+    const check = () => { const s = st(), act = s.missions.filter(Boolean).map(a => a.id);
+      if(new Set(act).size !== act.length) clash = 'active twice: ' + act; act.forEach(id => { if(s.done.indexOf(id) >= 0) clash = 'active and done: ' + id; });
+      if(!DL.meta.unlocked('mode:deep') && act.some(id => pool.find(d => d.id === id).req === 'deep')) lockedShown = act.join(); };
+    check();
+    feedNow({ mode:'daily', player:'good', seed:41 }); check();
+    ok('before the first walk no Deep Wood mission is ever active', !lockedShown && !DL.meta.unlocked('mode:deep'), lockedShown);
+    ok('before the first walk no shadow or maker mission is offered', !dev.offered('m19') && !dev.offered('l17') && !dev.offered('l19'));
+    stub.maker = MARKS.low();
+    for(let i = 0; i < 70; i++){
+      fakeDay = '2027-01-' + (i % 28 < 9 ? '0' : '') + (i % 28 + 1);
+      const k = i % 5;
+      if(k === 0) feedNow({ mode:'walk', player:i % 2 ? 'perfect' : 'good', beast:beasts[(i / 5 | 0) % 9], seed:100 + i, shadow:{ who:'you', by:90 } });
+      else if(k === 1) feedNow({ mode:'deep', player:'good', maxForks:12 + i, seed:100 + i, shadow:{ who:'you', by:40, fell:10 + i } });
+      else if(k === 2) feedNow({ mode:'daily', player:'perfect', seed:100 + i });
+      else if(k === 3) feedNow({ mode:'walk', player:'novice', beast:beasts[(i * 2) % 9], seed:100 + i, caught:true, shadow:{ who:'guide', guide:beasts[(i * 2) % 9], by:10 } });
+      else feedNow({ mode:'deep', player:'bad', seed:100 + i });
+      check();
+    }
+    got('mission:done').forEach(x => doneIds.push(x.id));
+    ok('missions never repeat across 71 runs', new Set(doneIds).size === doneIds.length && !clash, clash || doneIds.length + ' done');
+    ok('long play finishes the whole pool and reaches rank 12', st().done.length === pool.length && st().rank === 12, { done:st().done.length, rank:st().rank, stars:st().stars, left:pool.filter(d => st().done.indexOf(d.id) < 0).map(d => d.id) });
+    ok('every rank emitted rank:up once, in order', got('rank:up').map(x => x.rank).join() === '2,3,4,5,6,7,8,9,10,11,12', got('rank:up').map(x => x.rank).join());
+    ok('eleven rank unlocks plus the Deep Wood, none twice', got('unlock').length === 12 && new Set(got('unlock').map(x => x.id)).size === 12, got('unlock').map(x => x.id));
+    ok('rain and snow are unlocked by rank', DL.meta.unlocked('biome:rain') && DL.meta.unlocked('biome:snow'));
+    hub();
+    ok('hub still renders with every mission done', !!ov.querySelector('.m-mis-none'));
+    fakeDay = null;
+
+    /* every mission is completable: one scripted check per mission */
+    const walks = (n, player, o) => { for(let i = 0; i < n; i++) feedNow(Object.assign({ mode:'walk', player, beast:beasts[i % 9], seed:500 + i }, o || {})); };
+    const deep = (forks, n) => { for(let i = 0; i < (n || 1); i++) feedNow({ mode:'deep', player:'perfect', maxForks:forks, seed:600 + i }); };
+    const daily = player => feedNow({ mode:'daily', player, seed:700 });
+    const SCRIPT = {
+      s01:() => walks(1, 'novice'), s02:() => walks(1, 'perfect'), s03:() => walks(1, 'perfect'), s04:() => walks(1, 'perfect'), s05:() => daily('novice'),
+      s06:() => walks(1, 'perfect'), s07:() => walks(1, 'perfect'), s08:() => deep(15), s09:() => walks(1, 'perfect'), s10:() => walks(1, 'perfect'),
+      s11:() => deep(20), s12:() => daily('perfect'), s13:() => walks(1, 'perfect'), s14:() => walks(1, 'perfect'), s15:() => deep(12),
+      m01:() => walks(1, 'novice'), m02:() => walks(1, 'novice'), m03:() => walks(4, 'novice'), m04:() => walks(2, 'novice'), m05:() => walks(2, 'perfect'),
+      m06:() => deep(25), m07:() => walks(4, 'perfect'), m08:() => walks(1, 'perfect'), m09:() => walks(1, 'perfect'), m10:() => walks(1, 'perfect'),
+      m11:() => walks(4, 'perfect'), m12:() => walks(1, 'perfect'), m13:() => walks(3, 'novice'), m14:() => walks(1, 'perfect'), m15:() => deep(24), m16:() => daily('perfect'),
+      m17:() => walks(1, 'perfect'),
+      l01:() => walks(2, 'perfect'), l02:() => walks(1, 'novice'), l03:() => walks(9, 'perfect'), l04:() => deep(40, 7), l05:() => walks(4, 'novice'), l06:() => walks(1, 'perfect'),
+      l07:() => deep(35), l08:() => walks(14, 'perfect'), l09:() => walks(1, 'perfect'), l10:() => walks(1, 'perfect'), l11:() => walks(1, 'perfect'), l12:() => walks(1, 'perfect'),
+      l13:() => walks(6, 'novice'), l14:() => walks(1, 'perfect'), l15:() => deep(30), l16:() => deep(30),
+      m18:() => walks(3, 'novice'), m19:() => walks(1, 'perfect', { shadow:{ who:'you', by:200 } }), m20:() => walks(1, 'novice', { beast:byTier('rare')[0] }),
+      l17:() => feedNow({ mode:'deep', player:'perfect', maxForks:20, seed:600, shadow:{ who:'maker', by:80, fell:14 } }), l18:() => walks(1, 'novice', { beast:byTier('epic')[0] }),
+      l19:() => { stub.maker = MARKS.low(); walks(1, 'perfect'); },
+      l20:() => walks(1, 'novice', { beast:'HERON', shadow:{ who:'guide', guide:'HERON', by:-300 } })
+    };
+    const stuck = [], unscripted = pool.filter(d => !SCRIPT[d.id]).map(d => d.id);
+    for(const d of pool){
+      if(!SCRIPT[d.id]) continue;
+      fresh(); fakeDay = '2027-03-01';
+      if(d.req) DL.save.get().meta.unlocks = ['mode#' + d.req];
+      dev.force([d.id]);
+      const s0 = st().stars;
+      SCRIPT[d.id]();
+      const hit = got('mission:done').filter(x => x.id === d.id);
+      if(hit.length !== 1 || hit[0].stars !== d.stars || hit[0].text !== d.text || st().stars < s0 + d.stars || st().done.indexOf(d.id) < 0) stuck.push(d.id);
+    }
+    fakeDay = null;
+    ok('every mission has its own scripted check', unscripted.length === 0, unscripted);
+    ok('every mission in the pool can be completed, once, banking its stars', stuck.length === 0, stuck);
+    /* and the hard ones do not fall over by accident */
+    { fresh(); DL.save.get().meta.unlocks = ['mode#deep']; dev.force(['l14', 'm08', 's15']); feedNow({ mode:'walk', player:'bad', seed:77, caught:true }); feedNow({ mode:'deep', player:'bad', maxForks:3, seed:78 }); feedNow({ mode:'deep', player:'perfect', maxForks:11, seed:79 });
+      ok('"without" missions hold out against a run that breaks the condition', got('mission:done').length === 0, got('mission:done').map(x => x.id)); }
+    { fresh(); DL.save.get().meta.unlocks = ['mode#deep']; dev.force(['m19', 'm20', 'l18']);
+      feedNow({ mode:'walk', player:'perfect', beast:byTier('common')[0], seed:81, shadow:{ who:'you', by:-50 } }); feedNow({ mode:'deep', player:'perfect', maxForks:20, seed:82, shadow:{ who:'you', by:60 } }); feedNow({ mode:'walk', player:'perfect', beast:byTier('common')[1], seed:83 });
+      ok('shadow and tier missions hold out: a lost race, the wrong mode, a common creature', got('mission:done').length === 0, got('mission:done').map(x => x.id));
+      fresh(); dev.force(['l20', 'm19']); feedNow({ mode:'walk', player:'perfect', beast:'OTTER', seed:85, shadow:{ who:'guide', guide:'STAG', by:400 } }); feedNow({ mode:'walk', player:'perfect', beast:'STAG', seed:86, shadow:{ who:'you', by:-5 } });
+      ok('the guide mission holds out for another reading or another shadow, and beating a guide is not beating your shadow', got('mission:done').filter(x => x.id === 'l20' || x.id === 'm19').length === 0, got('mission:done').map(x => x.id));
+      fresh(); dev.force(['l17', 'l19', 'm19']); stub.maker = MARKS.low(); stub.owner = true; feedNow({ mode:'walk', player:'perfect', seed:84 });
+      ok('the maker mission never completes for the owner', got('mission:done').length === 0 && got('maker:beat').length === 0, got('mission:done').map(x => x.id)); }
+
+    /* corrupted save.meta */
+    errors.length = 0; let threw = '';
+    const junk = [null, 'x', 42, [], [1, 2], { stars:'many', rank:99, missions:'no', done:{}, codex:[1, 2], daily:7, best:null, medals:'gold', equip:5, stats:[], unlocks:{ a:1 }, lastMode:{} },
+      { missions:[null, { id:'zzz' }, { id:'s01', p:'NaN', c:{} }, { id:'s01' }], done:['s01', 's01', 'nope', 5, null], stars:-4, stats:{ forks:'x', right:-9, lastDay:5 }, daily:{ '2026-12-10':'bad', nope:null }, codex:{ OWL:null, CAT:{ n:'x' }, NOPE:{ n:1 } }, unlocks:[1, null, 'cloak#9'], equip:{ cloak:'nope', lantern:7, biome:'lava' }, best:{ walk:'a', deep:-3, daily:Infinity }, medals:{ walk:9, deep:'x' } },
+      { v:0 }, { stars:1e9, done:pool.map(d => d.id) }];
+    junk.forEach((j, i) => {
+      try{
+        DL.save.reset(); DL.save.get().meta = j;
+        DL.meta.init({ overlay:ov, toasts:$('#toasts') });
+        DL.meta.unlocked('mode:deep'); DL.meta.unlocked('cloak:nope'); DL.meta.unlocked(null); DL.meta.equipped(); DL.meta.best('walk'); DL.meta.best('zzz'); DL.meta.dailyDone();
+        DL.meta.showHub();
+        ['codex', 'wardrobe', 'stats', 'settings', 'data'].forEach(p => { hub(); const b = ov.querySelector('[data-panel="' + p + '"]'); if(!b) throw new Error('no nav button ' + p); b.click(); if(!ov.querySelector('.m-sheet')) throw new Error('panel did not open: ' + p); });
+        const r = feedNow({ mode:'walk', player:'novice', first:true, seed:20 + i }); DL.meta.showSummary(r);
+        if(!ov.querySelector('.m-sum')) throw new Error('no summary');
+        const s = st(); if(!(s.rank >= 1 && s.rank <= 12 && Array.isArray(s.missions) && s.missions.length === 3)) throw new Error('state not sane');
+      }catch(e){ threw += ' [' + i + '] ' + (e && e.message); }
+    });
+    ok('corrupted save.meta never throws and every screen still renders', !threw, threw);
+    ok('corrupted save.meta logs no errors', errors.length === 0, errors.slice(0, 3));
+    /* garbage payloads, and damage done in place while the page is open */
+    threw = ''; errors.length = 0;
+    try{
+      fresh();
+      ['run:start', 'stage:start', 'fork', 'miss', 'flame', 'mult', 'fever', 'stage:end', 'run:end', 'run:abort'].forEach(n => { DL.emit(n, undefined); DL.emit(n, null); DL.emit(n, 'x'); DL.emit(n, { mode:'zzz', n:'a', score:NaN, c:null, grid:'no', beast:'DRAGON', fit:'x' }); });
+      DL.meta.showSummary(null); DL.meta.showSummary({}); DL.meta.showSummary({ mode:'deep', score:'lots' });
+    }catch(e){ threw = String(e && e.message); }
+    ok('garbage event payloads never throw or log', !threw && errors.length === 0, threw || errors.slice(0, 2));
+    threw = '';
+    try{ fresh(); const s = DL.save.get().meta; s.missions = 'x'; s.stats = null; s.done = 5; s.makerBeat = 7; s.codex = { DRAGON:'x', PHOENIX:{ n:-2 } }; feedNow({ mode:'walk', player:'novice', seed:31 }); DL.meta.showHub(); const s2 = st(); if(!(Array.isArray(s2.missions) && s2.stats && Array.isArray(s2.done))) throw new Error('not repaired'); }
+    catch(e){ threw = String(e && e.message); }
+    ok('save.meta damaged in place is repaired without throwing', !threw, threw);
+
+
+    /* ================= 2.1 ================= */
+
+    /* the codex: tiers, legends, mastery pips */
+    m = fresh();
+    DL.save.update(s => { s.meta = { stats:{ runs:20, walks:12 }, best:{ walk:1500 }, codex:{ OWL:{ n:4, first:'2026-11-30' }, FOX:{ n:1, first:'2026-12-04' }, SPARROW:{ n:12, first:'2026-12-05' }, DRAGON:{ n:3, first:'2026-12-06' } } }; });
+    st(); openPanel('codex');
+    { const gc = Array.from(ov.querySelectorAll('.m-cgrid .m-cell')), lc = Array.from(ov.querySelectorAll('.m-lgrid .m-cell')), cell = id => ov.querySelector('.m-cell[data-id="' + id + '"]');
+      ok('codex: nine grid cells, then a LEGENDS row with the two legends', gc.length === 9 && lc.length === 2 && lc.map(c => c.getAttribute('data-id')).join() === DL.LEGENDS.join() && Array.from(ov.querySelectorAll('.m-sub')).some(h => txt(h) === 'LEGENDS') && !!(ov.querySelector('.m-cgrid').compareDocumentPosition(ov.querySelector('.m-lgrid')) & 4));
+      ok('codex: the header counts out of eleven', txt(ov.querySelector('.m-count')) === '4 of 11 met.', txt(ov.querySelector('.m-count')));
+      ok('codex: every cell has a tier label and a frame in its tier colour', gc.concat(lc).every(c => { const id = c.getAttribute('data-id'), chip = c.querySelector('.m-tier'), T = DL.TIERS[DL.tierOf(id)]; return chip && txt(chip) === T.name.toUpperCase() && c.style.getPropertyValue('--tc') === T.color && c.classList.contains('m-t-' + DL.tierOf(id)); }));
+      const pips = id => { const c = cell(id), p = c.querySelector('.m-pips'); return p ? p.querySelectorAll('i.m-on').length + '/' + p.querySelectorAll('i').length + ' ' + txt(p.querySelector('b')) + ' ' + p.getAttribute('aria-label') : 'none'; };
+      ok('codex: three mastery pips fill at 1, 3 and 10 meetings, with the count', pips('FOX') === '1/3 x1 Met 1 time' && pips('OWL') === '2/3 x4 Met 4 times' && pips('SPARROW') === '3/3 x12 Met 12 times' && pips('DRAGON') === '2/3 x3 Earned 3 times' && pips('CAT') === 'none', [pips('FOX'), pips('OWL'), pips('SPARROW'), pips('DRAGON'), pips('CAT')]);
+      ok('codex: an unmet legend is a silhouette and ???, with its hint as the way to earn it', !!cell('PHOENIX').querySelector('.m-sil') && txt(cell('PHOENIX').querySelector('.m-cell-n')) === '???' && txt(cell('PHOENIX')).indexOf('HOW TO EARN IT ' + DL.CREATURES.PHOENIX.hint) >= 0, txt(cell('PHOENIX')));
+      ok('codex: a met legend shows its portrait and name', !cell('DRAGON').querySelector('.m-sil') && txt(cell('DRAGON').querySelector('.m-cell-n')) === 'DRAGON' && txt(cell('DRAGON')).indexOf(DL.CREATURES.DRAGON.hint) >= 0);
+      ok('codex: an unmet grid creature is a silhouette and ???', !!cell('CAT').querySelector('.m-sil') && txt(cell('CAT').querySelector('.m-cell-n')) === '???');
+      cell('DRAGON').click();
+      ok('codex: a legend can be selected and shows in the detail', txt(ov.querySelector('.m-det-n')) === 'The Dragon' && /Earned 3 times, first on 2026-12-06\. The next pip fills at 10\./.test(txt(ov.querySelector('.m-det'))) && cell('DRAGON').getAttribute('aria-pressed') === 'true' && document.activeElement === cell('DRAGON'), txt(ov.querySelector('.m-det')));
+      let calm = false, shim = false;
+      for(const sh of Array.from(document.styleSheets)){ let rules; try{ rules = sh.cssRules; }catch(e){ continue; }
+        for(const r of Array.from(rules)){ if(r.name === 'm-shim') shim = true; if(r.media && /prefers-reduced-motion/.test(r.conditionText || r.media.mediaText)) for(const q of Array.from(r.cssRules)) if(/m-t-legendary::after/.test(q.selectorText || '') && q.style.display === 'none') calm = true; } }
+      ok('legendary frame: a shimmer animation exists and reduced motion switches it off', shim && calm && /m-shim/.test(getComputedStyle(cell('DRAGON'), '::after').animationName + (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'm-shim' : '')), { shim, calm }); }
+    openPanel('stats');
+    ok('stats: creatures met counts out of eleven', /4\/11 ?CREATURES MET/.test(txt()), (txt().match(/\d+\/\d+ ?CREATURES MET/) || [''])[0]);
+
+    /* a summary with a legend and a shadow */
+    m = fresh();
+    const rl = feedNow({ mode:'walk', player:'perfect', beast:'SPARROW', legend:'DRAGON', shadow:{ who:'you', by:310 }, seed:6 });
+    ok('legend: recorded in the codex like any creature, with codex:new the first time', st().codex.DRAGON && st().codex.DRAGON.n === 1 && st().codex.SPARROW.n === 1 && got('codex:new').map(x => x.id).sort().join() === 'DRAGON,SPARROW', got('codex:new'));
+    DL.meta.showSummary(rl);
+    { const lg = ov.querySelector('.m-legend'), rd = ov.querySelector('.m-read');
+      ok('summary: a LEGENDARY banner with portrait, name and line, above the reading', !!lg && /^LEGENDARY/.test(txt(lg.querySelector('.m-legend-k'))) && txt(lg.querySelector('.m-legend-n')) === 'The Dragon' && txt(lg.querySelector('.m-legend-l')) === DL.CREATURES.DRAGON.line && !!lg.querySelector('.m-port') && !!rd && !!(lg.compareDocumentPosition(rd) & 4));
+      ok('summary: the first time, the legend is flagged new in the codex', !!lg && /NEW IN CODEX/.test(txt(lg)));
+      ok('summary: a tier chip beside the reading', !!rd && !!rd.querySelector('.m-tier') && txt(rd.querySelector('.m-tier')) === DL.TIERS[DL.tierOf('SPARROW')].name.toUpperCase() && /The Sparrow/.test(txt(rd)), rd && txt(rd));
+      ok('summary: one shadow line, beaten', ov.querySelectorAll('.m-sum-shadow').length === 1 && txt(ov.querySelector('.m-sum-shadow')) === 'You beat your shadow by 310.', txt(ov.querySelector('.m-sum-shadow')));
+      ok('summary: still one primary button', ov.querySelectorAll('[data-primary]').length === 1); }
+    seen.length = 0;
+    const rl2 = feedNow({ mode:'walk', player:'perfect', beast:'SPARROW', legend:'DRAGON', shadow:{ who:'maker', by:-120 }, seed:7 });
+    DL.meta.showSummary(rl2);
+    ok('legend: the second time it counts up, with no new flag and no codex:new', st().codex.DRAGON.n === 2 && got('codex:new').length === 0 && !!ov.querySelector('.m-legend') && !/NEW IN CODEX/.test(txt(ov.querySelector('.m-legend'))));
+    ok("summary: the maker's shadow winning", txt(ov.querySelector('.m-sum-shadow')) === "The maker's shadow won by 120.", txt(ov.querySelector('.m-sum-shadow')));
+    DL.save.get().meta.unlocks.push('mode#deep'); seen.length = 0;
+    const rd3 = feedNow({ mode:'deep', player:'perfect', maxForks:41, legend:'PHOENIX', shadow:{ who:'you', by:300, fell:23 }, seed:8 });
+    DL.meta.showSummary(rd3);
+    ok('summary: in the Deep Wood the line says where the shadow fell', txt(ov.querySelector('.m-sum-shadow')) === 'Your shadow fell at fork 23. You beat it by 300.' && txt(ov.querySelector('.m-legend-n')) === 'The Phoenix' && st().codex.PHOENIX.n === 1 && !ov.querySelector('.m-read'), txt(ov.querySelector('.m-sum-shadow')));
+    ok('shadow lines: every wording', dev.shadowLine(1000, 'walk', { who:'you', score:880, beat:false, fell:null }) === 'Your shadow won by 120.' && dev.shadowLine(1000, 'walk', { who:'maker', score:690, beat:true, fell:null }) === "You beat the maker's shadow by 310." &&
+      dev.shadowLine(1000, 'deep', { who:'maker', score:1400, beat:false, fell:31 }) === "The maker's shadow fell at fork 31. It still won by 400." && dev.shadowLine(1000, 'walk', { who:'you', score:700, beat:true, fell:23 }) === 'You beat your shadow by 300.' &&
+      dev.shadowLine(1000, 'deep', { who:'you', score:700, beat:true, fell:null }) === 'You beat your shadow by 300.' && dev.shadowLine(1000, 'walk', { who:'you', score:1000, beat:false }) === 'You and your shadow finished level.' &&
+      dev.shadowLine(1000, 'walk', null) === '' && dev.shadowLine(1000, 'walk', { who:'them', score:5 }) === '' && dev.shadowLine(1000, 'walk', { who:'you', score:'x' }) === '');
+    { m = fresh(); const r = feedNow({ mode:'walk', player:'novice', beast:'DRAGON', legend:'OWL', seed:9 }); DL.meta.showSummary(r);
+      ok('a legend id as the reading, or a grid id as the legend, is ignored', Object.keys(st().codex).length === 0 && !ov.querySelector('.m-legend') && !ov.querySelector('.m-read') && !ov.querySelector('.m-sum-shadow')); }
+
+    /* the race selector */
+    m = fresh(); hub();
+    { const segs = () => Array.from(ov.querySelectorAll('.m-race .m-seg')), on = () => segs().filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-who')).join(), seg = who => ov.querySelector('.m-seg[data-who="' + who + '"]');
+      ok('race: before any walk the choice is a guide or no shadow, and nothing is racing yet', segLabels() === 'A GUIDE|NO SHADOW' && on() === 'off' && !ov.querySelector('.m-race-none') && !ov.querySelector('.m-racing-w'), segLabels() + ' / ' + on());
+      DL.game.shadowInfo = shadowInfo21; DL.meta.showHub();
+      ok('race: a 2.1 game with no fit yet gets the one quiet line and no selector', !!ov.querySelector('.m-race-none') && txt(ov.querySelector('.m-race-none')) === 'Finish a Long Walk and the wood will send your shadow to race you.' && !ov.querySelector('.m-seg'));
+      DL.game.shadowInfo = shadowInfo;
+      feedNow({ mode:'walk', player:'good', beast:'HERON', seed:12 }); stub.maker = MARKS.high(); stub.setShadowCalls.length = 0; DL.meta.showHub();
+      ok('race: a RACE selector with the options the game lists', txt(ov.querySelector('.m-race-l')) === 'RACE' && segLabels() === "YOUR SHADOW|THE MAKER'S SHADOW|A GUIDE|NO SHADOW" && on() === 'you' && !ov.querySelector('.m-race-none'), segLabels());
+      ok('race: short labels are there for narrow screens', Array.from(ov.querySelectorAll('.m-race .m-seg .m-ln')).map(txt).join('|') === "YOURS|MAKER'S|GUIDE|NONE");
+      ok('race: the shadow is shown as a creature, with its name and tier', txt(ov.querySelector('.m-racing-t')) === 'Racing: the Heron, rare' && !!ov.querySelector('.m-racing .m-spirit svg') && !ov.querySelector('.m-racing .m-spirit-ring'), txt(ov.querySelector('.m-racing-t')));
+      setSpirit(false); DL.meta.showHub();
+      ok('race: without the spirit art, the portrait sits in a ring of the tier colour', (() => { const r = ov.querySelector('.m-racing .m-spirit-ring'); return !!r && r.style.getPropertyValue('--tc') === DL.TIERS.rare.color && !!r.querySelector('.m-port'); })());
+      setSpirit(true); DL.meta.showHub();
+      seg('maker').click();
+      ok('race: choosing calls DL.game.setShadow and the hub redraws with focus kept', stub.setShadowCalls.join() === 'maker' && on() === 'maker' && document.activeElement === seg('maker') && txt(ov.querySelector('.m-racing-t')) === 'Racing: the Heron, rare', stub.setShadowCalls.join() + ' / ' + on());
+      stub.maker.beast = 'OWL'; DL.emit('maker:ready', { mark:stub.maker });
+      ok("race: the maker's shadow wears the maker's creature", txt(ov.querySelector('.m-racing-t')) === 'Racing: the Owl, common', txt(ov.querySelector('.m-racing-t')));
+      seg('off').click();
+      ok('race: NO SHADOW can be chosen and undone', on() === 'off' && segs().length === 4 && !ov.querySelector('.m-racing-w') && (seg('you').click(), on() === 'you') && stub.setShadowCalls.join() === 'maker,off,you');
+      stub.maker = null; DL.emit('maker:ready', { mark:null });
+      ok("race: without a maker's fit that option goes away", segs().map(b => b.getAttribute('data-who')).join() === 'you,guide,off');
+      /* a guide is chosen in the codex */
+      seg('guide').click();
+      ok('race: A GUIDE opens the codex on the saved guide and changes nothing yet', dev.screen() === 'codex' && stub.setShadowCalls.join() === 'maker,off,you' && ov.querySelector('.m-cell-on').getAttribute('data-id') === 'STAG' && /Pick a guide\. Any of the nine will walk with you, met or not\./.test(txt(ov.querySelector('.m-lead'))) && document.activeElement === ov.querySelector('.m-guide-b'), txt(ov.querySelector('.m-lead')));
+      ok('codex: a guide button on the detail of a creature, met or not, with the sentence under it', txt(ov.querySelector('.m-guide-b')) === 'WALK WITH THE STAG' && !st().codex.STAG && txt(ov.querySelector('.m-det-a .m-note')) === 'It walks beside you and flares the moment it decides. Match its tempo in both woods and the wood may read you as one.' && !!ov.querySelector('.m-guide-b .m-spirit'), txt(ov.querySelector('.m-det-a')));
+      ov.querySelector('.m-cell[data-id="HERON"]').click();
+      ok('codex: the button follows the selected creature', txt(ov.querySelector('.m-guide-b')) === 'WALK WITH THE HERON' && ov.querySelector('.m-guide-b').getAttribute('data-id') === 'HERON');
+      st().lastMode = 'deep';
+      ov.querySelector('.m-guide-b').click();
+      ok('codex: WALK WITH calls setShadow("guide", id), says so in a toast, and returns to the hub with the Long Walk ready', stub.setShadowCalls.slice(-1)[0] === 'guide:HERON' && dev.screen() === 'hub' && ov.querySelector('[data-primary]').getAttribute('data-mode') === 'walk' && dev.toasts().slice(-1)[0].kick === 'YOUR GUIDE' && dev.toasts().slice(-1)[0].text === 'You will walk with the Heron.' && DL.save.get().settings.guide === 'HERON',
+        { calls:stub.setShadowCalls.join(), screen:dev.screen(), toast:dev.toasts().slice(-1)[0] });
+      ok('race: the hub now shows the guide as a creature', on() === 'guide' && txt(ov.querySelector('.m-racing-t')) === 'Guide: the Heron, rare' && !!ov.querySelector('.m-racing .m-spirit'), txt(ov.querySelector('.m-racing-t')));
+      seg('guide').click();
+      ok('codex: the creature being followed says so', ov.querySelector('.m-cell-on').getAttribute('data-id') === 'HERON' && txt(ov.querySelector('.m-guide-b')) === 'WALKING WITH THE HERON' && ov.querySelector('.m-guide-b').getAttribute('aria-pressed') === 'true');
+      ov.querySelector('.m-cell[data-id="DRAGON"]').click();
+      ok('codex: a legend that has not been earned has no button at all', !ov.querySelector('.m-guide-b') && !ov.querySelector('.m-det-a'));
+      DL.save.update(v => { v.meta.codex.DRAGON = { n:1, first:'2026-12-09' }; }); st(); openPanel('codex'); ov.querySelector('.m-cell[data-id="DRAGON"]').click();
+      ok('codex: an earned legend can be worn as the shadow, and cannot be a guide', txt(ov.querySelector('.m-guide-b')) === 'WEAR AS MY SHADOW' && ov.querySelector('.m-guide-b').getAttribute('data-act') === 'form' && !ov.querySelector('[data-act="guide"]'));
+      ov.querySelector('.m-guide-b').click();
+      ok('codex: WEAR AS MY SHADOW calls setShadowForm and says so', stub.formCalls.join() === 'DRAGON' && dev.screen() === 'codex' && txt(ov.querySelector('.m-guide-b')) === 'WORN AS MY SHADOW' && dev.toasts().slice(-1)[0].text === 'Your shadow now walks as the Dragon.' && document.activeElement === ov.querySelector('.m-guide-b'), stub.formCalls.join());
+      /* the wardrobe: the form of your own shadow */
+      openPanel('wardrobe');
+      { const items = () => Array.from(ov.querySelectorAll('.m-item-form')), names = () => items().map(b => txt(b.querySelector('.m-item-n'))).join('|'), worn = () => items().filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-id')).join();
+        ok('wardrobe: SHADOW FORM lists my latest reading and every met creature, legends too', Array.from(ov.querySelectorAll('.m-sub')).map(txt).indexOf('SHADOW FORM') >= 0 && names() === 'My latest reading|The Heron|The Dragon' && worn() === 'DRAGON' && items().slice(1).every(b => !!b.querySelector('.m-spirit')), names() + ' / ' + worn());
+        items()[1].click();
+        ok('wardrobe: picking a creature calls setShadowForm and marks it worn, with focus kept', stub.formCalls.join() === 'DRAGON,HERON' && worn() === 'HERON' && dev.screen() === 'wardrobe' && document.activeElement === items()[1], stub.formCalls.join() + ' / ' + worn());
+        items()[0].click();
+        ok('wardrobe: My latest reading clears the form', stub.formCalls.length === 3 && stub.formCalls[2] === null && worn() === '' && DL.save.get().settings.shadowForm === null, JSON.stringify(stub.formCalls)); }
+      const keepForm = DL.game.setShadowForm; delete DL.game.setShadowForm; openPanel('wardrobe'); const noForm = !ov.querySelector('.m-item-form') && Array.from(ov.querySelectorAll('.m-sub')).map(txt).indexOf('SHADOW FORM') < 0; openPanel('codex'); ov.querySelector('.m-cell[data-id="DRAGON"]').click();
+      ok('a game with no setShadowForm shows no shadow form anywhere', noForm && !ov.querySelector('[data-act="form"]'));
+      DL.game.setShadowForm = keepForm;
+      DL.game.shadowInfo = shadowInfo21; openPanel('codex');
+      ok('a 2.1 game with no guides shows no guide button, and the guide mission is not offered', !ov.querySelector('[data-act="guide"]') && !dev.offered('l20'));
+      DL.game.shadowInfo = shadowInfo; hub();
+      const keep = DL.game.shadowInfo; delete DL.game.shadowInfo; DL.meta.showHub();
+      ok('race: a game with no shadow feature shows neither the selector nor the line', !ov.querySelector('.m-race') && !ov.querySelector('.m-racing-w') && !!ov.querySelector('.m-hub'));
+      DL.game.shadowInfo = keep; }
+
+    /* a summary for a walk with a guide */
+    { const sum = o => { fresh(); const r = feedNow(Object.assign({ mode:'walk', player:'good', seed:21 }, o)); DL.meta.showSummary(r); return txt(ov.querySelector('.m-sum-shadow')); };
+      const a = sum({ beast:'HERON', shadow:{ who:'guide', guide:'HERON', by:-140 } });
+      ok('guide summary, matched: one line, in place of the race line, with the guide as a creature', a === 'You walked with the Heron, and the wood read you as the Heron.' && ov.querySelectorAll('.m-sum-shadow').length === 1 && !!ov.querySelector('.m-sum-shadow .m-spirit') && !/won by|beat/.test(a), a);
+      const b = sum({ beast:'OTTER', shadow:{ who:'guide', guide:'STAG', by:90 } });
+      ok('guide summary, read as a neighbour: says which, and "One step away."', b === 'You walked with the Stag. The wood read you as the Otter. One step away.', b);
+      const c = sum({ beast:'CAT', shadow:{ who:'guide', guide:'SPARROW', by:90 } });
+      ok('guide summary, read as a far creature: says which and no more', c === 'You walked with the Sparrow. The wood read you as the Cat.', c);
+      const c2 = sum({ beast:'CAT', shadow:{ who:'guide', guide:'TORTOISE', by:90 } });
+      ok('guide summary: two cells along a row is not one step', c2 === 'You walked with the Tortoise. The wood read you as the Cat.' && dev.oneStep('CAT', 'OWL') && dev.oneStep('STAG', 'FOX') && !dev.oneStep('CAT', 'STAG') && !dev.oneStep('CAT', 'CAT') && !dev.oneStep('CAT', 'DRAGON'), c2);
+      const d = sum({ beast:'CAT', shadow:{ who:'guide', guide:'FOX', by:90, matched:null } });
+      ok('guide summary, no reading: just the scores', d === 'You beat the Fox by 90.', d);
+      fresh(); DL.save.get().meta.unlocks = ['mode#deep']; const rg = feedNow({ mode:'deep', player:'good', maxForks:28, seed:22, shadow:{ who:'guide', guide:'FOX', by:-60, fell:19 } }); DL.meta.showSummary(rg);
+      ok('guide summary in the Deep Wood: where it fell and the scores', txt(ov.querySelector('.m-sum-shadow')) === 'The Fox fell at fork 19. It still won by 60.', txt(ov.querySelector('.m-sum-shadow')));
+      ok('guide lines: every wording, and junk says nothing', dev.shadowLine(1000, 'walk', { who:'guide', guide:'OWL', score:1200, beat:false, matched:null }) === 'The Owl won by 200.' && dev.shadowLine(1000, 'walk', { who:'guide', guide:'OWL', score:1000, beat:false, matched:null }) === 'You and the Owl finished level.' &&
+        dev.shadowLine(1000, 'walk', { who:'guide', guide:'OWL', score:900, beat:true, matched:true }, 'CAT') === 'You walked with the Owl. The wood read you as the Cat. One step away.' && dev.shadowLine(1000, 'walk', { who:'guide', guide:'OWL', score:900, beat:true, matched:false }, 'OWL') === 'You walked with the Owl, and the wood read you as the Owl.' &&
+        dev.shadowLine(1000, 'walk', { who:'guide', guide:'OWL', score:900, beat:true, matched:false }) === 'You beat the Owl by 100.' && dev.shadowLine(1000, 'walk', { who:'guide', guide:'DRAGON', score:900, beat:true, matched:true }) === '' &&
+        dev.shadowLine(1000, 'walk', { who:'guide', guide:'<b>', score:900 }) === '' && dev.shadowLine(1000, 'walk', { who:'guide', score:900, form:'FOX', beat:true }) === 'You beat the Fox by 100.' && dev.shadowLine(1000, 'walk', { who:'off', score:900 }) === ''); }
+
+    /* the maker's mark */
+    m = fresh(); fakeDay = '2026-12-10';
+    stub.maker = { best:{ walk:1000, deep:9999, daily:{ day:'2026-12-09', score:50 } }, fit:null, beast:null, legends:[], day:'2026-12-09' };
+    const tileM = md => ov.querySelector('.m-tile[data-mode="' + md + '"] .m-tile-m');
+    const rm0 = feedNow({ mode:'walk', player:'bad', seed:5 });
+    hub();
+    ok('maker: the setup run is under the mark', rm0.score < 1000 && rm0.score > 0, rm0.score);
+    ok('maker: the tile shows MAKER and the score under the player\'s best', !!tileM('walk') && txt(tileM('walk')) === 'MAKER 1,000' && !!(ov.querySelector('.m-tile[data-mode="walk"] .m-tile-c').compareDocumentPosition(tileM('walk')) & 4), tileM('walk') && txt(tileM('walk')));
+    ok('maker: no daily line when the maker\'s daily is from another day', !tileM('daily'));
+    ok('maker: no medal while the player is below the mark', Object.keys(st().makerBeat).length === 0 && got('maker:beat').length === 0 && !ov.querySelector('.m-tile-won'));
+    stub.maker.best.daily = { day:'2026-12-10', score:50 }; ov.querySelector('[data-panel="codex"]').focus(); DL.emit('maker:ready', { mark:stub.maker });
+    ok('maker:ready redraws the hub: today\'s daily mark now shows, focus stays put', !!tileM('daily') && txt(tileM('daily')) === 'MAKER 50' && document.activeElement === ov.querySelector('[data-panel="codex"]'));
+    seen.length = 0;
+    const rm1 = feedNow({ mode:'walk', player:'perfect', seed:6 });
+    ok('maker: passing the mark awards the medal for that mode, once', rm1.score > 1000 && st().makerBeat.walk === true && !st().makerBeat.deep && got('maker:beat').length === 1 && got('maker:beat')[0].mode === 'walk', got('maker:beat'));
+    DL.meta.showSummary(rm1);
+    ok('maker: the summary has a line for it', !!ov.querySelector('.m-sum-maker') && /^MAKER'S MEDALYou passed the maker's mark of 1,000\./.test(txt(ov.querySelector('.m-sum-maker'))), ov.querySelector('.m-sum-maker') && txt(ov.querySelector('.m-sum-maker')));
+    ok('maker: a toast is shown', dev.toasts().some(t => t.kick === "MAKER'S MEDAL" && t.kind === 'maker' && /Long Walk/.test(t.text)), dev.toasts().slice(-2));
+    seen.length = 0; const nToast = dev.toasts().filter(t => t.kind === 'maker').length;
+    const rm2 = feedNow({ mode:'walk', player:'perfect', seed:61 }); DL.meta.showSummary(rm2); hub();
+    ok('maker: no second award for the same mode', got('maker:beat').length === 0 && dev.toasts().filter(t => t.kind === 'maker').length === nToast && !ov.querySelector('.m-sum-maker'));
+    ok('maker: a seal on the tile', !!ov.querySelector('.m-tile[data-mode="walk"] .m-tile-won') && !!ov.querySelector('.m-tile[data-mode="walk"] .m-tile-m').querySelector('.m-ico-maker, .m-sq-maker') && txt(tileM('walk')) === 'MAKER 1,000 beaten' && !ov.querySelector('.m-tile[data-mode="deep"] .m-tile-won'));
+    ov.querySelector('[data-panel="stats"]').click();
+    ok('maker: a seal and a note in stats', (() => { const rows = Array.from(ov.querySelectorAll('.m-best')); return rows.length === 3 && !!rows[0].querySelector('.m-best-v .m-ico-maker, .m-best-v .m-sq-maker') && /Maker 1,000\. Maker's medal earned\./.test(txt(rows[0])) && !rows[1].querySelector('.m-ico-maker, .m-sq-maker') && /Maker 9,999\./.test(txt(rows[1])); })(), txt(ov.querySelector('.m-bests')));
+    seen.length = 0;
+    const rm3 = feedNow({ mode:'daily', player:'perfect', seed:62 });
+    ok('maker: the daily medal is stored with its day', rm3.score > 50 && st().makerBeat.daily === '2026-12-10' && got('maker:beat').map(x => x.mode).join() === 'daily', st().makerBeat);
+    { stub.maker = null; const a = dev.offered('l19'); stub.maker = MARKS.low(); const b = dev.offered('l19'); stub.owner = true; const c = dev.offered('l19'); stub.owner = false;
+      ok('maker mission: offered only when a mark exists and the player is not the owner', !a && b && !c, [a, b, c]); }
+    /* the mark arrives after the player is already above it */
+    m = fresh(); feedNow({ mode:'walk', player:'perfect', seed:6 }); hub(); seen.length = 0;
+    stub.maker = { best:{ walk:1000, deep:0, daily:null }, fit:null, beast:null, legends:[], day:null }; DL.emit('maker:ready', { mark:stub.maker });
+    ok('maker: a mark that loads late is checked on the hub', st().makerBeat.walk === true && got('maker:beat').length === 1 && !!ov.querySelector('.m-tile-won'));
+
+    /* the owner */
+    m = fresh(); stub.maker = { best:{ walk:1000, deep:500, daily:null }, fit:{ k:12, A1:1, A2:.7, tR:.3 }, beast:'OWL', legends:[], day:null }; stub.owner = true;
+    const ro = feedNow({ mode:'walk', player:'perfect', seed:6 }); DL.meta.showSummary(ro);
+    ok('owner: never awarded the medal, no line in the summary', ro.score > 1000 && Object.keys(st().makerBeat).length === 0 && got('maker:beat').length === 0 && !ov.querySelector('.m-sum-maker'));
+    hub();
+    ok('owner: the tile says YOUR MARK in place of the maker line', txt(tileM('walk')) === 'YOUR MARK 1,000' && !/MAKER/.test(txt(ov.querySelector('.m-modes'))) && !ov.querySelector('.m-tile-won'), txt(ov.querySelector('.m-modes')));
+    stub.owner = false; DL.emit('maker:ready', { mark:stub.maker });
+    const early = st().makerBeat.walk === true;
+    stub.owner = true; DL.emit('maker:ready', { mark:stub.maker });
+    ok('owner: a medal given before the owner was known is taken back', early && Object.keys(st().makerBeat).length === 0 && !ov.querySelector('.m-tile-won') && txt(tileM('walk')) === 'YOUR MARK 1,000');
+    openPanel('data');
+    ok('owner: the data screen says the mark is published', /You are the maker here/.test(txt()));
+    stub.owner = false; fakeDay = null;
+
+    /* your dataset */
+    m = fresh(); const rdat = feedNow({ mode:'walk', player:'novice', beast:'OTTER', seed:11, k:9.4 }); stub.ok = true; openPanel('data');
+    { const body = ov.querySelector('.m-sheet-b'), kids = Array.from(body.children), at = sel => kids.indexOf(body.querySelector(sel));
+      ok('data: status line when the browser keeps data', !!body.querySelector('.m-save-ok') && txt(body.querySelector('.m-save')) === 'Saved in this browser.', body.querySelector('.m-save') && txt(body.querySelector('.m-save')));
+      ok('data: two short sentences on where things are kept', txt(kids[1]) === 'Your progress and the run record are kept in this browser only, on this device, and are not sent anywhere. Clearing site data or switching device starts fresh.', txt(kids[1]));
+      ok('data: counts of runs and forks recorded, and the size', (() => { const s = Array.from(body.querySelectorAll('.m-stat')).map(txt); return s.length === 3 && s[0] === '1RUN RECORDED' && s[1] === DL.fmt(rdat.forks) + 'FORKS RECORDED' && /^[\d.,]+ (B|KB|MB)KEPT HERE$/.test(s[2]); })(), Array.from(body.querySelectorAll('.m-stat')).map(txt));
+      ok('data: the four buttons, in order', Array.from(body.querySelectorAll('button')).map(txt).join('|') === 'COPY MY RUNS|COPY MY MODEL|CLEAR MY RUNS|RESET ALL PROGRESS' && Array.from(body.querySelectorAll('button')).every(b => !b.disabled));
+      ok('data: status, sentences, counts, buttons, then the format sentence', at('.m-save') === 0 && at('.m-statgrid') === 2 && at('.m-mile') === 3 && at('.m-data-acts') === 4 && at('.m-uses') > at('.m-data-acts') && /^The record is plain JSON Lines, one line for each run and one for each fork in it, and the format is described in the project's notes\. This browser keeps the most recent 60 runs at most, and no more than about 2,900 forks, so copy the record out now and then if you want all of it\.$/.test(txt(kids[kids.length - 1])), txt(kids[kids.length - 1]));
+      ok('dataset: the screen is called Your dataset', txt(ov.querySelector('.m-sheet-t')) === 'YOUR DATASET');
+      ok('data: no form, no outside link, nothing that asks the player to send anything', !ov.querySelector('form, img, iframe, input') && Array.from(ov.querySelectorAll('a')).every(a => a.getAttribute('href') === '#dataset') && !/https?:|www\.|@|\bsend\b|\bshare\b|\bemail\b|\bupload\b|\bsubmit\b/i.test(txt(body)));
+      ok('dataset: what you can do with it, five things, then a link down the page', txt(body.querySelector('.m-uses').previousElementSibling) === 'WHAT YOU CAN DO WITH IT' && body.querySelectorAll('.m-uses li').length === 5 && /^Fit your own model outside the game, with error bars\.$/.test(txt(body.querySelector('.m-uses li'))) && /every fork stores the seed/i.test(txt(body.querySelector('.m-uses'))) &&
+        (() => { const a = body.querySelector('a.m-link'); return !!a && a.getAttribute('href') === '#dataset' && txt(a) === 'The field guide and a starter script are further down this page.'; })(), txt(body.querySelector('.m-uses')));
+      { const a = body.querySelector('a.m-link'), sec = document.getElementById('dataset'); let hit = 0; const real = sec.scrollIntoView; sec.scrollIntoView = () => { hit++; }; const h0 = location.hash; a.click(); sec.scrollIntoView = real;
+        ok('dataset: the link scrolls the page to its dataset section and leaves the address alone', hit === 1 && location.hash === h0 && dev.screen() === 'data', hit);
+        sec.id = 'dataset-gone'; openPanel('data'); const gone = !ov.querySelector('a') && !/field guide/.test(txt()); sec.id = 'dataset'; openPanel('data');
+        ok('dataset: on a page without that section the sentence is left out', gone); }
+      const j = dev.fitJSON(); let o = null; try{ o = JSON.parse(j); }catch(e){}
+      ok('data: Copy my model is one line of JSON with the four numbers, the creature and the version', !!o && j.indexOf('\n') < 0 && Object.keys(o).join() === 'game,version,creature,k,A1,A2,tR' && o.version === DL.VERSION && o.creature === 'OTTER' && o.k === 9.4 && ['A1', 'A2', 'tR'].every(k => typeof o[k] === 'number'), j);
+      const rb = ov.querySelector('[data-act="reset"]'); rb.click();
+      ok('data: Reset all progress asks a second time first', st().stats.runs === 1 && txt(rb) === 'TAP AGAIN TO ERASE');
+      DL.save.update(s => { s.settings.music = .25; });
+      rb.click();
+      ok('data: the second tap erases progress and fits, keeps the sound settings, and returns to the title', dev.screen() === 'title' && st().stats.runs === 0 && st().stars === 0 && DL.save.get().runs.length === 0 && DL.save.get().settings.music === .25 && dev.fitJSON() === '', { screen:dev.screen(), runs:st().stats.runs });
+      ok('data: resetting progress leaves the run record alone', DL.trace.count() === 1);
+      openPanel('data');
+      ok('data: with no fit yet, Copy my model is off and says why', ov.querySelector('[data-what="model"]').disabled && /Your model appears after your first finished Long Walk\./.test(txt()));
+      const cb = ov.querySelector('[data-act="cleartrace"]'); cb.click(); const armed = DL.trace.count() === 1 && txt(cb) === 'TAP AGAIN TO CLEAR'; cb.click();
+      ok('data: Clear my runs is two taps and empties the record', armed && DL.trace.count() === 0 && ov.querySelector('[data-what="trace"]').disabled && ov.querySelector('[data-act="cleartrace"]').disabled && /0RUNS RECORDED/.test(txt())); }
+    stub.ok = false; openPanel('data');
+    ok('data: status line when the browser does not keep data', !!ov.querySelector('.m-save-no') && txt(ov.querySelector('.m-save')) === 'This browser is not keeping data here. Progress will be lost when you close the page.' && /Nothing is sent anywhere\./.test(txt()), txt(ov.querySelector('.m-save')));
+    stub.ok = null;
+    /* the dataset as a growing thing: the hub chip and the milestones */
+    { const at = n => { fakeTrace.runs = []; for(let left = n; left > 0; left -= 60) fakeTrace.runs.push(Math.min(60, left)); };
+      const mile = () => ({ head:txt(ov.querySelector('.m-mile-h')), w:parseFloat(ov.querySelector('.m-mile-bar i').style.width), done:Array.from(ov.querySelectorAll('.m-mile-l li.m-mile-done b')).map(txt).join(), next:Array.from(ov.querySelectorAll('.m-mile-l li.m-mile-next')).map(txt).join() });
+      m = fresh(); feedNow({ mode:'walk', player:'novice', seed:11 }); at(0); hub();
+      const chip0 = txt(ov.querySelector('.m-dchip'));
+      openPanel('data'); const m0 = mile();
+      ok('dataset at 0 forks: the chip, an empty bar, and the first milestone next', chip0 === 'YOUR DATASET 0 FORKS' && m0.head === '0 of 60 forks. One Long Walk makes the first sixty.' && m0.w === 0 && m0.done === '' && /^60one walk: a first, rough fit/.test(m0.next), { chip0, m0 });
+      ok('dataset: the four milestones with their meanings', Array.from(ov.querySelectorAll('.m-mile-l li')).map(li => txt(li).replace(/ \((next|reached)\)$/, '')).join('|') === '60one walk: a first, rough fit|300five walks: enough to pin your four numbers fairly well|1,000enough to compare mornings with nights, or phone with laptop|2,400a serious single-person dataset', Array.from(ov.querySelectorAll('.m-mile-l li')).map(txt).join('|'));
+      at(166); hub(); const chip1 = txt(ov.querySelector('.m-dchip')), opens = (ov.querySelector('.m-dchip').click(), dev.screen() === 'data'); const m1 = mile();
+      ok('dataset at 166 forks: the chip opens the screen, 166 of 300, one milestone reached', chip1 === 'YOUR DATASET 166 FORKS' && opens && m1.head === '166 of 300 forks. 134 to go.' && Math.abs(m1.w - 55.3) < .11 && m1.done === '60' && /^300five walks/.test(m1.next) && /166FORKS RECORDED/.test(txt()), { chip1, opens, m1 });
+      at(1200); hub(); const chip2 = txt(ov.querySelector('.m-dchip')); openPanel('data'); const m2 = mile();
+      ok('dataset at 1,200 forks: 1,200 of 2,400, three milestones reached', chip2 === 'YOUR DATASET 1,200 FORKS' && m2.head === '1,200 of 2,400 forks. 1,200 to go.' && m2.w === 50 && m2.done === '60,300,1,000' && /^2,400a serious/.test(m2.next), { chip2, m2 });
+      at(3200); openPanel('data'); const m3 = mile();
+      ok('dataset past the last milestone: a full bar and no "next"', m3.head === '3,200 forks. Past 2,400: a serious single-person dataset.' && m3.w === 100 && m3.next === '' && m3.done === '60,300,1,000,2,400', m3);
+      at(1); hub(); ok('dataset: one fork is singular', txt(ov.querySelector('.m-dchip')) === 'YOUR DATASET 1 FORK');
+      const tr = DL.trace; delete DL.trace; hub(); const noChip = !ov.querySelector('.m-dchip'); openPanel('data'); const noMile = !ov.querySelector('.m-mile'); DL.trace = tr;
+      ok('dataset: without the recorder there is no chip and no milestone line', noChip && noMile); }
+    openPanel('settings');
+    ok('settings points to Your dataset for starting over', !ov.querySelector('[data-act="reset"]') && !!ov.querySelector('.m-sheet-b [data-panel="data"]') && /Your dataset\./.test(txt()));
+
+    /* saves from 2.0 */
+    DL.save.reset(); DL.save.get().meta = { v:1, stars:5, done:['s01'], best:{ walk:900 }, medals:{ walk:0 }, codex:{ OWL:{ n:2, first:'2026-11-30' } }, stats:{ runs:3, walks:2 }, daily:{}, unlocks:['mode#deep'], missions:[] };
+    m = st(); DL.meta.showHub();
+    ok('a 2.0 save: makerBeat is added, nothing else is lost, and it gets the hub', JSON.stringify(m.makerBeat) === '{}' && m.codex.OWL.n === 2 && m.stars === 5 && m.best.walk === 900 && m.stats.walks === 2 && dev.screen() === 'hub');
+    DL.save.get().meta.makerBeat = { walk:'yes', deep:true, daily:'tomorrow', x:1 }; m = st();
+    ok('makerBeat is normalised', JSON.stringify(m.makerBeat) === '{"deep":true}', m.makerBeat);
+    DL.save.get().meta.codex = { OWL:{ n:2 }, DRAGON:{ n:1, first:'2026-12-01' }, NOPE:{ n:1 } }; m = st();
+    ok('a legend in the codex survives normalising', Object.keys(m.codex).sort().join() === 'DRAGON,OWL');
+
+    /* plain words on every screen */
+    { m = fresh(); let all = ''; DL.meta.showHub(); all += txt();
+      const r = feedNow({ mode:'walk', player:'perfect', beast:'HERON', legend:'DRAGON', shadow:{ who:'you', by:10 }, seed:6 }); stub.maker = MARKS.low(); DL.meta.showSummary(r); all += txt(); hub(); all += txt();
+      ['how', 'codex', 'wardrobe', 'stats', 'settings', 'data'].forEach(p => { openPanel(p); all += ' ' + txt(); });
+      all += pool.map(d => d.text).join(' ') + dev.toasts().map(t => t.kick + ' ' + t.text).join(' ');
+      const ai = all.match(/.{0,24}\bA\.?I\.?\b.{0,24}/gi) || [];
+      ok('no exclamation marks, no em dashes, and the model is never called an AI', !/[!—]/.test(all) && !/artificial intelligence|neural|machine learning/i.test(all) && ai.length === 1 && /or run an AI agent through the same/.test(ai[0]), (all.match(/.{0,30}[!—].{0,30}/) || ai.slice(0, 2)).join(' ~ ')); }
+
+    /* every 2.1 module missing: the screens still work and say nothing about what is not there */
+    errors.length = 0; threw = '';
+    try{
+      set21(false); m = fresh(); DL.meta.showHub();
+      const cells = ov.querySelectorAll('.m-scell').length, cap = txt(ov.querySelector('.m-strip-cap'));
+      if(dev.screen() !== 'title' || cells !== 9 || cap !== 'NINE CREATURES. WHICH ONE ARE YOU?' || ov.querySelector('.m-strip-leg')) throw new Error('title without legends: ' + cells + ' ' + cap);
+      const r = feedNow({ mode:'walk', player:'perfect', beast:'OWL', legend:'DRAGON', shadow:{ who:'you', by:10 }, seed:6 }); DL.meta.showSummary(r);
+      if(ov.querySelector('.m-legend, .m-tier, .m-sum-maker') || !ov.querySelector('.m-read') || Object.keys(st().codex).join() !== 'OWL') throw new Error('summary without tiers or legends');
+      hub(); if(ov.querySelector('.m-race, .m-tile-m, .m-racing, .m-dchip, .m-spirit')) throw new Error('hub shows a race, a maker line or a dataset chip');
+      openPanel('how'); if(dev.screen() !== 'how' || !/There are nine to collect\./.test(txt())) throw new Error('how to play without legends or tiers: ' + txt());
+      openPanel('codex'); if(ov.querySelector('.m-guide-b, .m-det-a')) throw new Error('codex offers a guide with no game to walk it');
+      if(ov.querySelectorAll('.m-cell').length !== 9 || ov.querySelector('.m-lgrid, .m-tier') || txt(ov.querySelector('.m-count')) !== '1 of 9 met.') throw new Error('codex without legends: ' + txt(ov.querySelector('.m-count')));
+      openPanel('stats'); if(!/1\/9 ?CREATURES MET/.test(txt())) throw new Error('stats count');
+      openPanel('data'); if(ov.querySelector('.m-save') || !/recorder is not loaded/.test(txt()) || !ov.querySelector('[data-what="trace"]').disabled || ov.querySelector('[data-what="model"]').disabled) throw new Error('data without the save probe or the recorder');
+      ['wardrobe', 'settings'].forEach(p => { openPanel(p); if(!ov.querySelector('.m-sheet') || ov.querySelector('.m-item-form')) throw new Error('panel ' + p); });
+      DL.emit('attract', { step:'watch', dir:1 });
+      DL.emit('maker:ready', { mark:null }); DL.emit('maker:ready', undefined);
+      if(['m19', 'm20', 'l17', 'l18', 'l19', 'l20'].some(id => dev.offered(id))) throw new Error('a conditional mission is offered');
+    }catch(e){ threw = String(e && e.message); }
+    set21(true);
+    ok('with tiers, legends, shadow, guides, spirit art, maker, save probe and recorder all missing, every screen still works', !threw && errors.length === 0, threw || errors.slice(0, 2));
+    /* a maker module that misbehaves */
+    threw = ''; errors.length = 0;
+    try{
+      m = fresh(); feedNow({ mode:'walk', player:'perfect', seed:6 });
+      const bad = [{ mark(){ throw new Error('x'); }, isOwner(){ throw new Error('y'); } }, { mark(){ return 'x'; } }, { mark(){ return { best:null }; } }, { mark(){ return { best:{ walk:'<b>9</b>', deep:NaN, daily:{ day:5, score:'x' } }, fit:'no' }; }, isOwner(){ return 'yes'; } }, {}];
+      for(const b of bad){ DL.maker = b; hub(); DL.emit('maker:ready', { mark:1 }); openPanel('stats'); openPanel('data'); DL.meta.showSummary(feedNow({ mode:'walk', player:'perfect', seed:6 })); if(ov.querySelector('.m-tile-m b, .m-sum-maker')) throw new Error('markup from a mark'); }
+      DL.maker = makerStub;
+      const si = DL.game.shadowInfo; for(const f of [() => { throw new Error('z'); }, () => 'x', () => ({}), () => ({ who:'zzz', options:'no' }), () => ({ who:'you', options:['<i>', 'off'] }), () => ({ who:'guide', options:['guide', 'off'], form:'<i>x</i>', guide:'<b>' }), () => ({ who:'you', options:['you', 'guide', 'off'], form:7, guide:'DRAGON' }), () => ({ who:'guide', options:['guide', 'off'], form:'NOPE', guide:null })]){
+        DL.game.shadowInfo = f; hub(); if(ov.querySelector('.m-race i:not(.m-sq), .m-racing i:not(.m-sq), .m-racing b:not(.m-dchip b)')) throw new Error('markup from shadowInfo'); if(ov.querySelector('.m-nav [data-panel="codex"]')){ openPanel('codex'); openPanel('wardrobe'); } }
+      const sv = DL.art && DL.art.spiritSVG; if(DL.art){ for(const f of [() => { throw new Error('s'); }, () => 'no svg here', () => null]){ DL.art.spiritSVG = f; DL.game.shadowInfo = shadowInfo; DL.game.setShadow('guide', 'OWL'); hub(); if(!ov.querySelector('.m-racing .m-spirit-ring')) throw new Error('no ring when the spirit art fails'); } DL.art.spiritSVG = sv; }
+      DL.game.shadowInfo = si;
+    }catch(e){ threw = String(e && e.message); DL.maker = makerStub; DL.game.shadowInfo = shadowInfo; setSpirit(true); }
+    ok('a maker module or a shadowInfo that throws or returns junk never breaks a screen', !threw && errors.length === 0, threw || errors.slice(0, 2));
+
+    /* events without a run:start, and a summary without a run:end event */
+    fresh();
+    { const s = simRun({ mode:'walk', player:'novice', seed:8 }); DL.meta.showSummary(s.result);
+      ok('showSummary alone still records the run from its payload', st().stats.runs === 1 && st().stats.forks === s.result.forks && st().stats.right === s.result.right && DL.meta.best('walk') === s.result.score, st().stats); }
+
+    /* ================= 2.3: leaving runs out, the recording switch, the pooled reading, the kind of walk ================= */
+    set23(true); errors.length = 0;
+    { const LEAVE = 'A run left out keeps its lights and missions. Your reading and your dataset skip it.';
+      /* feed a run, show its summary, and let the first moment (when stray taps are ignored) pass */
+      const sum = (o, patch) => { const s = simRun(o); if(patch) patch(s.result); for(const e of s.events) DL.emit(e[0], e[1]); finish(s.result); DL.meta.showSummary(s.result); dev.settle(); return s.result; };
+      const lb = () => ov.querySelector('[data-act="leave"]'), lastEx = () => stub.exCalls[stub.exCalls.length - 1] || [];
+      const box = (w, h) => { scr.classList.add('t-fixed'); scr.style.width = w + 'px'; scr.style.height = h + 'px'; };
+      const box0 = scr.style.cssText, cls0 = scr.className, unbox = () => { scr.style.cssText = box0; scr.className = cls0; };
+      const FIT = { k:12, A1:1, A2:.7, tR:.3 };
+
+      /* summary: leave this run out */
+      m = fresh();
+      { const r = sum({ mode:'walk', player:'novice', beast:'OTTER', seed:11, k:9.4 });
+        ok('2.3 summary: a button to leave the run out, with one line on what that does', !!r.id && !!lb() && txt(lb()) === 'LEAVE THIS RUN OUT OF MY DATA' && lb().getAttribute('aria-pressed') === 'false' && txt(ov.querySelector('.m-leave-n')) === LEAVE, lb() && txt(lb()));
+        const stars = st().stars, best = DL.meta.best('walk'), forks0 = DL.trace.forks();
+        lb().click();
+        ok('2.3 summary: it calls excludeRun(id, true), then reads LEFT OUT. PUT IT BACK', stub.exCalls.length === 1 && lastEx()[0] === r.id && lastEx()[1] === true && txt(lb()) === 'LEFT OUT. PUT IT BACK' && lb().getAttribute('aria-pressed') === 'true' && dev.screen() === 'summary' && document.activeElement === lb() && ov.querySelectorAll('[data-primary]').length === 1, stub.exCalls);
+        ok('2.3 summary: a run left out keeps its lights, missions and best, and the dataset skips it', st().stars === stars && DL.meta.best('walk') === best && best === r.score && forks0 === r.forks && DL.trace.forks() === 0, { forks0, now:DL.trace.forks() });
+        lb().click();
+        ok('2.3 summary: pressed again it calls excludeRun(id, false) and goes back', stub.exCalls.length === 2 && lastEx()[0] === r.id && lastEx()[1] === false && txt(lb()) === 'LEAVE THIS RUN OUT OF MY DATA' && lb().getAttribute('aria-pressed') === 'false' && DL.trace.forks() === r.forks, stub.exCalls);
+        stub.emit = false; lb().click(); const a = txt(lb()); lb().click(); const b = txt(lb()); stub.emit = true;
+        ok('2.3 summary: the button works whether or not the game announces data:change', a === 'LEFT OUT. PUT IT BACK' && b === 'LEAVE THIS RUN OUT OF MY DATA' && stub.exCalls.length === 4, { a, b });
+        DL.meta.showSummary(r); lb().click();
+        ok('2.3 summary: a stray tap in the first moment does not leave the run out', stub.exCalls.length === 4 && txt(lb()) === 'LEAVE THIS RUN OUT OF MY DATA'); }
+      { m = fresh(); feedNow({ mode:'walk', player:'novice', first:true, seed:11 });
+        const d = sum({ mode:'deep', player:'good', maxForks:12 }); const deepBtn = !!lb(); lb().click(); const deepCall = lastEx()[0] === d.id && lastEx()[1] === true;
+        sum({ mode:'daily', player:'good' }); const dailyBtn = !!lb();
+        const pr = sum({ mode:'daily', player:'good', practice:true }); const pracBtn = !!lb() && dev.last().practice === true, pracLine = txt(ov.querySelector('.m-sum-line')); lb().click();
+        ok('2.3 summary: the button is there in every mode, practice included', deepBtn && deepCall && dailyBtn && pracBtn && lastEx()[0] === pr.id && /^Practice\. Today's score stays as it is\./.test(pracLine) && !/Nothing is recorded/.test(txt()), { deepBtn, deepCall, dailyBtn, pracBtn, pracLine });
+        sum({ mode:'deep', player:'good', maxForks:9, bare:true }); const noId = !ov.querySelector('.m-leave');
+        const ex = DL.game.excludeRun; let noFn = false;
+        try{ sum({ mode:'deep', player:'good', maxForks:7 }, r => { delete DL.game.excludeRun; }); noFn = !ov.querySelector('.m-leave') && typeof dev.last().id === 'string'; }finally{ DL.game.excludeRun = ex; }
+        ok('2.3 summary: no button for a run with no id, or with a game that cannot leave runs out', noId && noFn, { noId, noFn });
+        /* the event came from an older path without the id; the summary payload has it */
+        const s = simRun({ mode:'deep', player:'good', maxForks:8 }); for(const e of s.events) DL.emit(e[0], e[1]); const bare = Object.assign({}, s.result); delete bare.id; delete bare.recorded; DL.emit('run:end', bare); DL.meta.showSummary(s.result); dev.settle();
+        ok('2.3 summary: showSummary(result) supplies the id when the run:end event had none', !!lb() && dev.last().id === s.result.id && st().stats.runs === 6, st().stats.runs);
+        stub.rec = false; sum({ mode:'deep', player:'good', maxForks:6 }); stub.rec = true;
+        ok('2.3 summary: a run made with recording off says it was not recorded', /not recorded$/.test(txt(ov.querySelector('.m-sum-sub'))) && !!lb(), txt(ov.querySelector('.m-sum-sub'))); }
+
+      /* summary: the reading so far */
+      { m = fresh();
+        sum({ mode:'walk', player:'good', beast:'OTTER', seed:5, reading:{ walks:3, forks:180, firm:false, beast:'HERON', fit:FIT } });
+        const p = ov.querySelector('.m-pool'), T = DL.TIERS[DL.tierOf('HERON')], own = ov.querySelector('.m-read');
+        ok('2.3 reading: the pooled creature, in its tier colour, under the walk\'s own creature', !!p && /The Heron/.test(txt(p.querySelector('.m-pool-t'))) && txt(p.querySelector('.m-tier')) === T.name.toUpperCase() && p.style.getPropertyValue('--tc') === T.color && /This walk read as /.test(txt(own)) && /The Otter\./.test(txt(own)) && !/The wood read you as/.test(txt(own)) && !!(own.compareDocumentPosition(p) & 4), p && txt(p));
+        ok('2.3 reading: five pips, 3 OF 5 WALKS, and words that say it is not settled', !!p && p.querySelectorAll('.m-walks-p i').length === 5 && p.querySelectorAll('.m-walks-p i.m-on').length === 3 && txt(p.querySelector('.m-walks b')) === '3 OF 5 WALKS' && p.querySelector('.m-walks').getAttribute('aria-label') === '3 of 5 walks' &&
+          /Your reading so far: /.test(txt(p)) && /Not settled yet\. It can change until you have five walks\./.test(txt(p)) && !p.classList.contains('m-pool-firm') && !/settled reading/i.test(txt(p)), p && txt(p));
+        sum({ mode:'walk', player:'good', beast:'FOX', seed:6, reading:{ walks:5, forks:300, firm:true, beast:'STAG', fit:FIT } });
+        const pf = ov.querySelector('.m-pool');
+        ok('2.3 reading: at five walks it reads as settled', !!pf && pf.classList.contains('m-pool-firm') && pf.querySelectorAll('.m-walks-p i.m-on').length === 5 && txt(pf.querySelector('.m-walks b')) === '5 OF 5 WALKS' && /^Your settled reading: The Stag/.test(txt(pf)) && /It rests on your last five walks\./.test(txt(pf)) && !/so far|Not settled/.test(txt(pf)), pf && txt(pf));
+        sum({ mode:'walk', player:'good', beast:'FOX', seed:7, reading:null });
+        ok('2.3 reading: with no reading nothing new shows', !ov.querySelector('.m-pool, .m-pool-w') && /The wood read you as /.test(txt(ov.querySelector('.m-read'))) && /The Fox\./.test(txt(ov.querySelector('.m-read'))));
+        let junk = 0; for(const j of [{ walks:0, beast:'OWL' }, { walks:3, beast:'<b>x</b>' }, { walks:2, beast:'DRAGON' }, 'x', 7, { walks:'3', beast:'OWL' }, []]){ sum({ mode:'walk', player:'good', beast:'FOX', reading:j }); if(ov.querySelector('.m-pool, .m-pool-w')) junk++; }
+        ok('2.3 reading: a reading that makes no sense is left out', junk === 0, junk); }
+      { m = fresh(); stub.reading = undefined;
+        sum({ mode:'walk', player:'good', beast:'OWL', seed:3, k:9.5 }); sum({ mode:'walk', player:'good', beast:'FOX', seed:4, k:14.25 });
+        const pool = () => txt(ov.querySelector('.m-pool')), before = pool();
+        lb().click(); const out = pool(); lb().click(); const back = pool();
+        ok('2.3 reading: leaving the walk out reads the pool again without it; putting it back restores it', /The Fox/.test(before) && /2 OF 5 WALKS/.test(before) && /The Owl/.test(out) && /1 OF 5 WALKS/.test(out) && /This walk is left out\.$/.test(out) && back === before, { before, out, back });
+        m = fresh(); sum({ mode:'walk', player:'good', beast:'OWL', seed:3 }); lb().click(); const alone = pool(); lb().click();
+        ok('2.3 reading: with no other walk to go on it says the walk is left out of the reading', alone === 'This walk is left out of your reading.' && /1 OF 5 WALKS/.test(pool()), { alone, back:pool() }); }
+
+      /* summary: which kind of walk it was */
+      { const kinds = [['calm-first', 'streak', 'The quiet wood came first. Streak lights: right turns in a row paid more.'], ['calm-first', 'flat', 'The quiet wood came first. Steady lights: every right turn paid the same, and streaks did nothing.'],
+          ['chase-first', 'streak', 'The dark came first. Streak lights: right turns in a row paid more.'], ['chase-first', 'flat', 'The dark came first. Steady lights: every right turn paid the same, and streaks did nothing.']];
+        m = fresh(); const seenK = kinds.map(k => { sum({ mode:'walk', player:'good', order:k[0], pay:k[1] }); return txt(ov.querySelector('.m-sum-kind')); });
+        ok('2.3 summary: which kind of walk it was, in a few plain words, for all four kinds', seenK.join('|') === kinds.map(k => k[2]).join('|'), seenK);
+        sum({ mode:'deep', player:'good', maxForks:9 }); const deepNone = !ov.querySelector('.m-sum-kind');
+        let bad = 0; for(const j of [['zzz', 'flat'], ['calm-first', '<b>'], [null, null], [['calm-first'], 'flat'], ['calm-first', 7]]){ sum({ mode:'walk', player:'good' }, r => { r.order = j[0]; r.pay = j[1]; }); if(ov.querySelector('.m-sum-kind')) bad++; }
+        ok('2.3 summary: no kind line outside the Long Walk or for a kind it does not know', deepNone && bad === 0, { deepNone, bad }); }
+
+      /* summary: everything still fits */
+      { const res = [];
+        for(const s of [[872, 545], [340, 425]]){ box(s[0], s[1]); m = fresh(); feedNow({ mode:'walk', player:'novice', first:true, seed:11 });
+          sum({ mode:'walk', player:'good', beast:'OTTER', seed:5, order:'chase-first', pay:'flat', shadow:{ who:'you', by:120 }, reading:{ walks:3, forks:180, firm:false, beast:'HERON', fit:FIT } });
+          const sc = ov.querySelector('.m-sumwrap'), R = scr.getBoundingClientRect(), inside = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1 && r.left >= R.left - 1 && r.right <= R.right + 1; };
+          res.push({ size:s.join('x'), sh:sc.scrollHeight, ch:sc.clientHeight, tight:ov.querySelector('.m-sum').className.replace(/^.*?(m-tight.*)?$/, '$1'), fits:sc.scrollHeight <= sc.clientHeight + 1, leave:inside(lb()), again:inside(ov.querySelector('[data-primary]')), pool:inside(ov.querySelector('.m-pool')) }); }
+        unbox();
+        ok('2.3 summary: with the reading and the button it still fits at 872 by 545 and at 340 by 425', res.every(r => r.fits && r.leave && r.again && r.pool), res); }
+
+      /* your dataset: the recording switch */
+      { m = fresh(); feedNow({ mode:'walk', player:'novice', seed:11, k:9.4 }); stub.ok = true; openPanel('data');
+        const sw = () => ov.querySelector('[data-act="record"]'), body = () => ov.querySelector('.m-sheet-b'), at = sel => Array.from(body().children).indexOf(body().querySelector(sel));
+        ok('2.3 data: a recording switch, on by default, with one line on what off means', !!sw() && sw().getAttribute('role') === 'switch' && sw().getAttribute('aria-checked') === 'true' && txt(sw()) === 'ON' && txt(ov.querySelector('.m-rec .m-set-l')) === 'RECORD MY RUNS' && sw().getAttribute('aria-labelledby') === ov.querySelector('.m-rec .m-set-l').id &&
+          txt(ov.querySelector('.m-rec .m-note')) === 'Off means new runs are not written down. Nothing already kept is removed.' && !ov.querySelector('input, form'), sw() && txt(ov.querySelector('.m-rec')));
+        ok('2.3 data: status, the two sentences, the switch, counts, milestones, buttons, the run list, then the uses', at('.m-save') === 0 && at('.m-rec') === 2 && at('.m-statgrid') === 3 && at('.m-mile') === 4 && at('.m-data-acts') === 5 && at('.m-runs-w') > at('.m-data-acts') && at('.m-uses') > at('.m-runs-w'), [at('.m-rec'), at('.m-statgrid'), at('.m-mile'), at('.m-data-acts'), at('.m-runs-w'), at('.m-uses')]);
+        const n0 = DL.trace.count(); sw().click();
+        ok('2.3 data: pressed, it calls setEnabled(false), shows OFF, removes nothing and keeps the focus', stub.recCalls.join() === 'false' && DL.trace.enabled() === false && sw().getAttribute('aria-checked') === 'false' && txt(sw()) === 'OFF' && dev.screen() === 'data' && n0 === 1 && DL.trace.count() === 1 && document.activeElement === sw() && !!ov.querySelector('.m-rec-off'), stub.recCalls);
+        hub(); const chipOff = txt(ov.querySelector('.m-dchip'));
+        openPanel('settings'); const inSet = !!sw() && sw().getAttribute('aria-checked') === 'false' && Array.from(ov.querySelectorAll('.m-sub')).map(txt).join('|') === 'YOUR DATA|START OVER'; sw().click();
+        ok('2.3: Settings has the same switch, and it turns recording back on', inSet && stub.recCalls.join() === 'false,true' && dev.screen() === 'settings' && sw().getAttribute('aria-checked') === 'true' && txt(sw()) === 'ON' && document.activeElement === sw(), stub.recCalls);
+        hub();
+        ok('2.3 hub: the dataset chip says when recording is off, and only then', chipOff === 'YOUR DATASET ' + DL.fmt(DL.trace.forks()) + ' FORKSREC OFF' && !/REC OFF/.test(txt(ov.querySelector('.m-dchip'))), chipOff); }
+
+      /* your dataset: the stored runs */
+      { const rows = () => Array.from(ov.querySelectorAll('.m-run')), ids = () => rows().map(li => li.getAttribute('data-run')).join(), rowT = li => txt(li.querySelector('.m-run-t')), btn = (li, act) => li.querySelector('[data-act="' + act + '"]'),
+          stat = () => Array.from(ov.querySelectorAll('.m-stat')).map(txt), heads = () => Array.from(ov.querySelectorAll('.m-sub')).map(txt);
+        m = fresh(); seedRuns(0); openPanel('data');
+        ok('2.3 list: with no runs it says so and offers nothing to press', heads().indexOf('YOUR RUNS') >= 0 && rows().length === 0 && !ov.querySelector('.m-runs') && txt(ov.querySelector('.m-runs-c')) === 'No runs stored yet. Finish a run and it shows up here.' && ov.querySelector('[data-act="cleartrace"]').disabled, txt(ov.querySelector('.m-runs-c')));
+        stub.rec = false; openPanel('data'); const offNote = txt(ov.querySelector('.m-runs-c')); stub.rec = true;
+        ok('2.3 list: with no runs and recording off it says recording is off', offNote === 'No runs stored yet. Recording is off.', offNote);
+        seedRuns(3); openPanel('data');
+        ok('2.3 list: three runs, newest first, each with its path, day, forks and lights', rows().length === 3 && ids() === 'seed3,seed2,seed1' && rowT(rows()[0]) === 'DEEP WOODToday, 6 pm · 26 forks · 674 lights', rows().map(rowT));
+        ok('2.3 list: a run left early and a run left out say so', rowT(rows()[1]) === 'LONG WALKLEFT EARLYToday, 1 pm · 17 forks · 140 lights' && rowT(rows()[2]) === 'LONG WALKLEFT OUTToday, 8 am · 60 forks · 400 lights' && rows()[2].classList.contains('m-run-out') && !rows()[0].classList.contains('m-run-out') &&
+          txt(btn(rows()[2], 'runout')) === 'PUT BACK' && txt(btn(rows()[0], 'runout')) === 'LEAVE OUT' && rows().every(li => txt(btn(li, 'rundel')) === 'DELETE' && btn(li, 'rundel').getAttribute('aria-describedby') === li.querySelector('.m-run-t').id), rows().map(rowT));
+        ok('2.3 list: the counts skip the run left out, and the line over the list says what leaving out and deleting do', stat()[0] === '2RUNS RECORDED' && stat()[1] === '43FORKS RECORDED' &&
+          txt(ov.querySelector('.m-runs-c')) === '3 runs stored, newest first. 1 left out. ' + LEAVE + ' Deleting a run cannot be undone.', [stat(), txt(ov.querySelector('.m-runs-c'))]);
+        hub(); const chip3 = txt(ov.querySelector('.m-dchip')); openPanel('data');
+        btn(rows()[0], 'runout').click();
+        ok('2.3 list: LEAVE OUT calls excludeRun(id, true); the row says LEFT OUT and offers PUT BACK; the counts drop', chip3 === 'YOUR DATASET 43 FORKS' && lastEx()[0] === 'seed3' && lastEx()[1] === true && rowT(rows()[0]) === 'DEEP WOODLEFT OUTToday, 6 pm · 26 forks · 674 lights' && txt(btn(rows()[0], 'runout')) === 'PUT BACK' &&
+          stat()[0] === '1RUN RECORDED' && stat()[1] === '17FORKS RECORDED' && dev.screen() === 'data' && document.activeElement === btn(rows()[0], 'runout'), [lastEx(), stat()]);
+        btn(rows()[2], 'runout').click();
+        ok('2.3 list: PUT BACK calls excludeRun(id, false)', lastEx()[0] === 'seed1' && lastEx()[1] === false && !rows()[2].classList.contains('m-run-out') && txt(btn(rows()[2], 'runout')) === 'LEAVE OUT' && stat()[1] === '77FORKS RECORDED', [lastEx(), stat()]);
+        const del = btn(rows()[1], 'rundel'); del.click();
+        const armed = stub.delCalls.length === 0 && txt(del) === 'TAP AGAIN' && del.classList.contains('m-warn') && rows().length === 3; del.click();
+        ok('2.3 list: DELETE asks for a second press, then calls deleteRun(id) once and the run is gone', armed && stub.delCalls.join() === 'seed2' && ids() === 'seed3,seed1' && dev.screen() === 'data' && document.activeElement === btn(rows()[1], 'rundel') && /^2 runs stored/.test(txt(ov.querySelector('.m-runs-c'))), { armed, calls:stub.delCalls, ids:ids() });
+        btn(rows()[0], 'rundel').click(); btn(rows()[1], 'rundel').click();
+        ok('2.3 list: one press each on two different runs deletes neither', stub.delCalls.length === 1 && rows().length === 2 && !ov.querySelector('dialog'));
+        stub.emit = false; openPanel('data'); btn(rows()[0], 'runout').click(); const a1 = txt(btn(rows()[0], 'runout')); const d2 = btn(rows()[1], 'rundel'); d2.click(); d2.click(); stub.emit = true;
+        ok('2.3 list: it redraws even when the game does not announce the change', a1 === 'LEAVE OUT' && ids() === 'seed3' && stub.delCalls.join() === 'seed2,seed1', { a1, ids:ids() });
+        fakeTrace.runs = [{ id:'only', mode:'walk', day:DL.todayKey(), hour:10, nth:1, forks:60, score:900, completed:true, excluded:true }]; openPanel('data');
+        ok('2.3 data: with only left-out runs stored there is nothing to copy, and Clear my runs still works', DL.trace.count() === 0 && ov.querySelector('[data-what="trace"]').disabled && !ov.querySelector('[data-act="cleartrace"]').disabled && rows().length === 1);
+
+        /* the data changes from somewhere else */
+        seedRuns(3); openPanel('data'); fakeTrace.runs.push({ id:'late', mode:'daily', day:'2026-11-02', hour:0, nth:9, forks:24, score:1, completed:true }); ov.querySelector('[data-act="reset"]').focus(); DL.emit('data:change', {});
+        ok('2.3: data:change redraws the open dataset screen and leaves the focus where it was', rows().length === 4 && rowT(rows()[0]) === "TODAY'S PATHNov 2, 12 am · 24 forks · 1 light" && dev.screen() === 'data' && document.activeElement === ov.querySelector('[data-act="reset"]'), rows().length && rowT(rows()[0]));
+        hub(); const c0 = txt(ov.querySelector('.m-dchip')); fakeTrace.runs[fakeTrace.runs.length - 1].excluded = true; DL.emit('data:change', {}); const c1 = txt(ov.querySelector('.m-dchip'));
+        DL.meta.hide(); DL.emit('data:change', {});
+        ok('2.3: data:change redraws the hub chip, and does nothing while a run is on screen', c0 === 'YOUR DATASET 67 FORKS' && c1 === 'YOUR DATASET 43 FORKS' && ov.hidden === true && dev.screen() === null, { c0, c1 });
+
+        /* sixty runs */
+        { seedRuns(60); const res = [];
+          for(const s of [[872, 545], [340, 425]]){ box(s[0], s[1]); openPanel('data');
+            const list = ov.querySelector('.m-runs'), body = ov.querySelector('.m-sheet-b'); body.scrollTop = list.parentNode.offsetTop - body.offsetTop - 40; list.scrollTop = 1300; const y = list.scrollTop, by = body.scrollTop, id = rows()[30].getAttribute('data-run');
+            const n = rows().length, inner = list.scrollHeight > list.clientHeight + 200 && list.clientHeight >= 120 && list.clientHeight <= 240, R = list.getBoundingClientRect(), wide = rows().every(li => { const a = li.querySelector('.m-run-a').getBoundingClientRect(); return a.right <= R.right + 1 && a.left >= R.left; });
+            btn(rows()[30], 'runout').click(); const l2 = ov.querySelector('.m-runs'), b2 = ov.querySelector('.m-sheet-b'), S = scr.getBoundingClientRect(), sh = ov.querySelector('.m-sheet').getBoundingClientRect();
+            res.push({ size:s.join('x'), n, inner, wide, noSide:b2.scrollWidth <= b2.clientWidth && l2.scrollWidth <= l2.clientWidth, kept:y > 0 && Math.abs(l2.scrollTop - y) <= 1 && Math.abs(b2.scrollTop - by) <= 1, out:lastEx()[0] === id && rows()[30].classList.contains('m-run-out'), sheet:sh.bottom <= S.bottom + 1 && sh.top >= S.top - 1,
+              back:!!ov.querySelector('[data-act="back"]') });
+            btn(rows()[30], 'runout').click(); }
+          unbox();
+          ok('2.3 list: sixty runs scroll inside their own box at 872 by 545 and at 340 by 425, and a press keeps the place', res.every(r => r.n === 60 && r.inner && r.wide && r.noSide && r.kept && r.out && r.sheet && r.back), res); }
+
+        /* pieces missing, throwing, or returning junk */
+        { threw = ''; errors.length = 0; const keep = { list:fakeTrace.list, enabled:fakeTrace.enabled, ex:DL.game.excludeRun, de:DL.game.deleteRun, is:DL.game.isExcluded, rd:DL.game.reading, nw:DL.game.nextWalk };
+          try{
+            seedRuns(3);
+            delete fakeTrace.list; openPanel('data'); if(ov.querySelector('.m-runs, .m-run') || heads().indexOf('YOUR RUNS') >= 0) throw new Error('a list with no list()');
+            for(const f of [() => { throw new Error('l'); }, () => 'x', () => null, () => [null, 7, 'x', {}, { id:'' }, { id:5 }]]){ fakeTrace.list = f; openPanel('data'); if(ov.querySelector('.m-run')) throw new Error('rows from junk'); }
+            fakeTrace.list = () => [{ id:'<b>"x', mode:'<i>', day:'<u>', hour:'9', forks:'<s>', score:'<p>', aborted:'yes', excluded:1 }]; openPanel('data');
+            if(rows().length !== 1 || ov.querySelector('.m-run b:not(.m-run-n), .m-run i, .m-run u, .m-run s, .m-run p') || rowT(rows()[0]) !== 'RUN0 forks' || ids() !== '<b>"x') throw new Error('a junk run: ' + (rows()[0] && rowT(rows()[0])));
+            btn(rows()[0], 'runout').click(); if(lastEx()[0] !== '<b>"x' || lastEx()[1] !== true) throw new Error('the id was not passed through as it came');
+            fakeTrace.list = keep.list;
+            delete DL.game.excludeRun; delete DL.game.deleteRun; openPanel('data');
+            if(rows().length !== 3 || ov.querySelector('.m-run button') || /Deleting|left out keeps/.test(txt(ov.querySelector('.m-runs-c')))) throw new Error('buttons with no game to call');
+            DL.game.excludeRun = () => { throw new Error('e'); }; DL.game.deleteRun = () => { throw new Error('d'); }; DL.game.isExcluded = () => { throw new Error('i'); }; DL.game.reading = () => { throw new Error('r'); };
+            openPanel('data'); btn(rows()[0], 'runout').click(); const dx = btn(rows()[1], 'rundel'); dx.click(); dx.click(); if(rows().length !== 3 || dev.screen() !== 'data') throw new Error('a throwing game broke the list');
+            sum({ mode:'walk', player:'good', beast:'OWL', reading:{ walks:2, forks:120, firm:false, beast:'OWL', fit:FIT } }); lb().click(); if(txt(lb()) !== 'LEAVE THIS RUN OUT OF MY DATA' || dev.screen() !== 'summary' || !ov.querySelector('.m-pool')) throw new Error('a throwing game broke the summary');
+            if(dev.fitJSON() === '') throw new Error('no model when reading() throws');
+            DL.game.excludeRun = keep.ex; DL.game.deleteRun = keep.de; DL.game.isExcluded = keep.is; DL.game.reading = keep.rd;
+            fakeTrace.enabled = () => { throw new Error('en'); }; openPanel('data'); if(ov.querySelector('[data-act="record"]')) throw new Error('a switch from a throwing enabled()'); hub();
+            delete fakeTrace.enabled; openPanel('data'); if(ov.querySelector('.m-rec')) throw new Error('a switch with no enabled()'); openPanel('settings'); if(ov.querySelector('.m-rec') || heads().indexOf('YOUR DATA') >= 0) throw new Error('settings shows a switch with no enabled()');
+            fakeTrace.enabled = keep.enabled;
+          }catch(e){ threw = String(e && e.message); }
+          fakeTrace.list = keep.list; fakeTrace.enabled = keep.enabled; DL.game.excludeRun = keep.ex; DL.game.deleteRun = keep.de; DL.game.isExcluded = keep.is; DL.game.reading = keep.rd; DL.game.nextWalk = keep.nw;
+          ok('2.3: a recorder or a game with pieces missing, throwing or returning junk never breaks a screen', !threw && errors.length === 0, threw || errors.slice(0, 2)); } }
+
+      /* how to play */
+      { m = fresh(); feedNow({ mode:'walk', player:'novice', first:true, seed:11 }); openPanel('how');
+        const body = () => ov.querySelector('.m-sheet-b'), subs = () => Array.from(body().querySelectorAll('.m-sub')).map(txt).join('|'), t = txt(body());
+        ok('2.3 how to play: a fourth part, one line on pausing and one on throwing a walk away', subs() === 'THE RULE|THE GOAL|COME BACK FOR|PAUSE OR STOP' && /Press PAUSE at the top, or Escape or P\. The game also pauses itself if you stop answering\./.test(t) &&
+          /Stop and discard on the pause card throws a walk away\. A finished run can be left out of your data, from its summary or Your dataset\./.test(t) && !!body().querySelector('[data-act="play"]'), t);
+        const res = []; for(const s of [[335, 419], [340, 425], [872, 545]]){ box(s[0], s[1]); openPanel('how'); const b = body(); res.push({ size:s.join('x'), sh:b.scrollHeight, ch:b.clientHeight, sw:b.scrollWidth, cw:b.clientWidth }); } unbox();
+        ok('2.3 how to play: still one screen with no scrolling at 335 by 419, 340 by 425 and 872 by 545', res.every(r => r.sh <= r.ch + 1 && r.sw <= r.cw), res);
+        const ex = DL.game.excludeRun, pz = DL.game.pause; delete DL.game.excludeRun; openPanel('how'); const t2 = txt(body()); delete DL.game.pause; openPanel('how'); const s3 = subs(); DL.game.excludeRun = ex; DL.game.pause = pz;
+        ok('2.3 how to play: it only describes what this game can do', /throws a walk away\.$/.test(t2.replace(/ ?PLAY$/, '')) && !/left out/.test(t2) && s3 === 'THE RULE|THE GOAL|COME BACK FOR', [t2.slice(-90), s3]); }
+
+      /* hub: what tonight's walk is */
+      { m = fresh(); feedNow({ mode:'walk', player:'novice', first:true, seed:11 });
+        const line = () => ov.querySelector('.m-tonight'), shown = el => !!el && getComputedStyle(el).display !== 'none';
+        stub.next = { first:true, order:'calm-first', pay:'streak' }; hub();
+        ok('2.3 hub: nothing about the walk when the next one is a first walk', !line() && !!ov.querySelector('.m-goal'));
+        const want = [['calm-first', 'streak', 'Tonight the quiet wood comes first. Streak lights: right turns in a row pay more.', 'Tonight: quiet wood first, streak lights.'], ['calm-first', 'flat', 'Tonight the quiet wood comes first. Steady lights: every right turn pays the same, and streaks do nothing.', 'Tonight: quiet wood first, steady lights.'],
+          ['chase-first', 'streak', 'Tonight the dark comes first. Streak lights: right turns in a row pay more.', 'Tonight: the dark first, streak lights.'], ['chase-first', 'flat', 'Tonight the dark comes first. Steady lights: every right turn pays the same, and streaks do nothing.', 'Tonight: the dark first, steady lights.']];
+        const seenH = want.map(k => { stub.next = { first:false, order:k[0], pay:k[1] }; hub(); return line() ? [txt(line().querySelector('.m-tn-w')), txt(line().querySelector('.m-tn-n'))] : []; });
+        ok('2.3 hub: under PLAY, one small line on what tonight\'s walk is, for each of the four kinds', seenH.every((x, i) => x[0] === want[i][2] && x[1] === want[i][3]) && !ov.querySelector('.m-goal') && ov.querySelector('.m-mid').contains(line()) && !!(ov.querySelector('.m-mid .m-play').compareDocumentPosition(line()) & 4) && ov.querySelector('[data-primary]').getAttribute('data-mode') === 'walk', seenH);
+        const res = []; for(const s of [[872, 545], [340, 425]]){ box(s[0], s[1]); hub(); const h = ov.querySelector('.m-hub'), lr = line().getBoundingClientRect(), pr = ov.querySelector('.m-mid .m-play').getBoundingClientRect(), lo = ov.querySelector('.m-low').getBoundingClientRect();
+          res.push({ size:s.join('x'), long:shown(line().querySelector('.m-tn-w')), short:shown(line().querySelector('.m-tn-n')), fits:h.scrollHeight <= h.clientHeight + 1 && h.scrollWidth <= h.clientWidth, clear:lr.top >= pr.bottom + 8 && lr.bottom <= lo.top }); } unbox();
+        ok('2.3 hub: the long form at 872 by 545, the short one at 340 by 425, clear of PLAY and the tiles, and the hub does not scroll', res.length === 2 && res[0].long && !res[0].short && !res[1].long && res[1].short && res.every(r => r.fits && r.clear), res);
+        DL.save.update(v => { v.meta.lastMode = 'deep'; v.meta.lastCore = 'deep'; }); st(); hub(); const deepNone = !line() && ov.querySelector('[data-primary]').getAttribute('data-mode') === 'deep';
+        DL.save.update(v => { v.meta.lastMode = 'walk'; v.meta.lastCore = 'walk'; }); st();
+        const nw = DL.game.nextWalk; let bad = 0; threw = ''; errors.length = 0;
+        try{ for(const f of [() => { throw new Error('n'); }, () => 'x', () => null, () => ({ first:false, order:'zzz', pay:'flat' }), () => ({ first:false, order:['calm-first'], pay:'flat' }), () => ({ first:false, order:'calm-first' })]){ DL.game.nextWalk = f; hub(); if(line()) bad++; }
+          delete DL.game.nextWalk; hub(); if(line() || !ov.querySelector('.m-goal')) bad++; }catch(e){ threw = String(e && e.message); }
+        DL.game.nextWalk = nw;
+        ok('2.3 hub: no line when another path is selected, or when the game does not say what comes next', deepNone && bad === 0 && !threw && errors.length === 0, { deepNone, bad, threw }); }
+
+      /* the model the player can copy */
+      { m = fresh(); feedNow({ mode:'walk', player:'good', beast:'OWL', seed:3, k:9.5 }); const r2 = feedNow({ mode:'walk', player:'good', beast:'FOX', seed:4, k:14.25 });
+        const j = JSON.parse(dev.fitJSON()); DL.game.excludeRun(r2.id, true); const j2 = JSON.parse(dev.fitJSON());
+        const rd = DL.game.reading; delete DL.game.reading; const j3 = JSON.parse(dev.fitJSON()); DL.game.reading = rd;
+        ok('2.3 model: Copy my model is the pooled reading and says how many walks are in it', Object.keys(j).join() === 'game,version,creature,walks,k,A1,A2,tR' && j.walks === 2 && j.creature === 'FOX' && j.k === 14.25, j);
+        ok('2.3 model: a walk left out is not in it, with or without a pooled reading', j2.walks === 1 && j2.creature === 'OWL' && j2.k === 9.5 && j3.creature === 'OWL' && j3.k === 9.5 && !('walks' in j3), [j2, j3]); }
+
+      /* plain words on the new screens */
+      { m = fresh(); let all = ''; stub.next = { first:false, order:'chase-first', pay:'flat' };
+        sum({ mode:'walk', player:'good', beast:'OTTER', order:'chase-first', pay:'flat', reading:{ walks:2, forks:120, firm:false, beast:'HERON', fit:FIT } }); all += txt(); lb().click(); all += ' ' + txt();
+        sum({ mode:'walk', player:'good', beast:'OWL', order:'calm-first', pay:'streak', reading:{ walks:5, forks:300, firm:true, beast:'STAG', fit:FIT } }); all += ' ' + txt();
+        seedRuns(3); hub(); all += ' ' + txt(); ['how', 'settings', 'data'].forEach(p => { openPanel(p); all += ' ' + txt(); });
+        stub.rec = false; seedRuns(0); hub(); all += ' ' + txt(); openPanel('data'); all += ' ' + txt(); stub.rec = true;
+        const ai = all.match(/.{0,24}\bA\.?I\.?\b.{0,24}/gi) || [];
+        ok('2.3: plain words on the new screens: no exclamation marks, no dashes, nothing "paid double", and the model is never called an AI', !/[!—–]/.test(all) && !/double|artificial intelligence|neural|machine learning/i.test(all) && ai.length >= 1 && ai.every(x => /or run an AI agent through the same/.test(x)), (all.match(/.{0,30}([!—–]|double).{0,30}/i) || ai.slice(0, 2)).join(' ~ ')); }
+      ok('2.3: none of this logged an error', errors.length === 0, errors.slice(0, 2)); }
+  }catch(e){ ok('self-test ran to the end', false, String(e && e.stack || e)); }
+  /* put everything back */
+  offs.forEach(f => f()); DL.todayKey = realToday; console.error = realErr;
+  set21(true); set23(true); Object.assign(stub, s23); stub.exCalls.length = 0; stub.delCalls.length = 0; stub.recCalls.length = 0;
+  stub.maker = stub0.maker; stub.owner = stub0.owner; stub.ok = stub0.ok; fakeTrace.runs = trace0; stub.setShadowCalls.length = 0; stub.formCalls.length = 0; DL.game.shadowInfo = shadowInfo; DL.game.setShadowForm = setShadowForm; setSpirit(true);
+  try{ DL.save.reset(); if(backup){ const b = JSON.parse(backup); DL.save.update(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, b); }); } }catch(e){}
+  DL.meta._dev.state(); DL.meta.showHub();
+  return out;
+};
+
+/* ---------- boot ---------- */
+DL.meta.init({ overlay:$('#overlay'), toasts:$('#toasts') });
+DL.meta.showHub();
+log('ready. art: ' + (DL.art ? 'loaded' : 'missing (plain squares)') + ', audio: ' + (DL.audio ? 'loaded' : 'missing'));
+})();
+</script>
+</body>
+</html>

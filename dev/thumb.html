@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Driftlight thumbnail</title>
+<meta name="viewport" content="width=1200">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+20&display=swap" rel="stylesheet">
+<style>
+  /* One still picture, exactly 1200 by 630. Everything that matters sits inside the middle 630 px, so a square crop keeps it. */
+  html,body{margin:0;padding:0;width:1200px;height:630px;overflow:hidden;background:#15332e}
+  body{position:relative;font-family:"Jersey 20","Pixelify Sans","Courier New",monospace;color:#fdf3d0;-webkit-font-smoothing:none}
+  #cv{position:absolute;left:0;top:0;width:1200px;height:632px;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+  #words{position:absolute;left:285px;top:0;width:630px;text-align:center}
+  h1{margin:4px 0 0;font-weight:400;font-size:124px;line-height:.86;letter-spacing:.05em;text-indent:.05em;color:#fff3c4;
+     text-shadow:0 4px 0 #f0a63a,4px 4px 0 #1c1830,-4px 4px 0 #1c1830,4px -4px 0 #1c1830,-4px -4px 0 #1c1830,0 8px 0 #1c1830,4px 8px 0 #1c1830,-4px 8px 0 #1c1830,0 14px 0 rgba(20,26,60,.35)}
+  p{margin:8px 0 0;font-size:33px;line-height:.98;letter-spacing:.03em;color:#fdf3d0;text-shadow:2px 2px 0 #1c1830,-2px 2px 0 #1c1830,2px -2px 0 #1c1830,-2px -2px 0 #1c1830,0 4px 0 #1c1830}
+  p b{font-weight:400;color:#ffd35a}
+  #row{position:absolute;left:285px;bottom:4px;width:630px;display:flex;justify-content:center;align-items:flex-end;gap:8px}
+  #row svg{display:block}
+  #row .lg{filter:drop-shadow(0 0 5px rgba(255,190,70,.75))}
+</style></head><body>
+<canvas id="cv" width="300" height="158"></canvas>
+<div id="words"><h1>DRIFTLIGHT</h1><p>Build your own drift-diffusion model,<br>just by playing. <b>Then race it.</b></p></div>
+<div id="row"></div>
+<script src="../js/core.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function(){ 'use strict';
+var A=DL.art, K=4, W=300, H=158;
+DL.reduced=false;                      // a still picture: the same on every machine, whatever its motion setting
+var T=2.2, SEED=20261210;              // one fixed moment, one fixed seed
+var geo={W:W,H:H,cx:150,hy:66,sy:89,R:30,forkY:133,ty0:150};
+var BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+
+// the wood at golden hour; walk the seed forward until the sun sits on the right, the way the lights drift
+var sc=null, seed=SEED; for(var tries=0;tries<16;tries++){ sc=A.makeScene('wood',geo,DL.rng(seed),null,.16); if(sc.sunSide>0) break; seed++; }
+var fx={chosen:1,ok:true,threat:null,fever:.35,dawn:0};      // the right-hand path is lit
+A.drawBack(ctx,sc,T,fx);
+
+// the dragon, low in the gold sky to the left, heading the way the lights go
+A.drawLegend(ctx,'DRAGON',94,51,T+.07,{});
+
+// the swarm: about 70 warm lights in the shade of the great tree, most of them drifting right and leaving a short wake
+var r=DL.rng(seed*7+3), n=70, i;
+for(i=0;i<n;i++){
+  var a=r()*6.2832, q=Math.sqrt(r())*(geo.R-2), x=Math.round(geo.cx+Math.cos(a)*q), y=Math.round(geo.sy+Math.sin(a)*q*.96), drift=r()<.8;
+  if(drift){ var len=2+((r()*3)|0); for(var k=1;k<=len;k++){ if((x-1-k-geo.cx)*(x-1-k-geo.cx)+(y-geo.sy)*(y-geo.sy)>(geo.R+1)*(geo.R+1)) break; ctx.fillStyle='rgba(255,200,90,'+(.36*(1-k/(len+1))).toFixed(3)+')'; ctx.fillRect(x-1-k,y,1,1); } }
+  ctx.fillStyle='rgba(255,200,90,.42)'; ctx.fillRect(x-1,y,3,1); ctx.fillRect(x,y-1,1,3);
+  ctx.fillStyle='#fff3b8'; ctx.fillRect(x,y,1,1);
+}
+
+// the traveller at the fork; beside it the shadow, a heron spirit in its rare-tier aura, caught at the moment it decides
+if(A.drawSpirit) A.drawSpirit(ctx,'HERON',geo.cx-15,geo.forkY+5,T,{color:DL.TIERS[DL.tierOf('HERON')].color,flare:.55,moving:false,frame:0});
+else A.drawWalker(ctx,geo.cx-9,geo.forkY+5,0,{moving:false,ghost:true,glow:0});
+A.drawWalker(ctx,geo.cx+4,geo.forkY+4,0,{moving:false,cloak:'poppy',lantern:'amber',glow:1});
+A.drawFront(ctx,sc,T,fx);
+
+// dithered shade behind the words and under the row of creatures, in whole canvas pixels
+function shade(y0,y1,col,k0,k1){ ctx.fillStyle=col; for(var y=y0;y<y1;y++){ var k=k0+(k1-k0)*(y-y0)/(y1-y0-1); for(var x=0;x<W;x++) if(k*17>BAY[(y&3)*4+(x&3)]+.5) ctx.fillRect(x,y,1,1); } }
+shade(140,146,'#1c1830',0,1); ctx.fillStyle='#1c1830'; ctx.fillRect(0,146,W,H-146);
+
+// the nine and the two legends, as silhouettes in their tier colours
+function tint(c){ var m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c); if(!m) return c; return '#'+[1,2,3].map(function(i){ var v=parseInt(m[i],16); return ('0'+Math.round(v+(255-v)*.22).toString(16)).slice(-2); }).join(''); }
+var order=DL.CODEX_ORDER||['CAT','OWL','TORTOISE','OTTER','STAG','HERON','HARE','FOX','SPARROW','DRAGON','PHOENIX'], row=document.getElementById('row'), html='';
+order.forEach(function(id){ var tier=DL.TIERS&&DL.tierOf?DL.TIERS[DL.tierOf(id)]:null, legend=(DL.LEGENDS||['DRAGON','PHOENIX']).indexOf(id)>=0;
+  html+='<span'+(legend?' class="lg"':'')+'>'+A.creatureSVG(id,3,{silhouette:true,color:tint(tier?tier.color:'#8f6ad8')})+'</span>'; });
+row.innerHTML=html;
+// for whoever takes the screenshot: body[data-ready] appears once the display font has loaded
+try{ document.fonts.ready.then(function(){ document.body.setAttribute('data-ready','1'); }); }catch(e){ document.body.setAttribute('data-ready','1'); }
+})();
+</script>
+</body></html>

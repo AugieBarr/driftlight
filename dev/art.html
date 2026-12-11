@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Driftlight art test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;padding:12px;background:#1c1830;color:#fdf3d0;font:13px/1.4 ui-monospace,Menlo,monospace}
+  h2{font-size:13px;margin:14px 0 6px;color:#ffd35a;text-transform:uppercase;letter-spacing:.08em}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000}
+  .bar{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;align-items:center}
+  .bar span{opacity:.7;margin-right:4px;min-width:64px}
+  button{font:inherit;background:#2a2548;color:#fdf3d0;border:1px solid #5b4a9a;padding:3px 8px;cursor:pointer}
+  button.on{background:#ffd35a;color:#1c1830;border-color:#ffd35a}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .cell{text-align:center;font-size:11px}
+  .light{background:#fdf3d0;color:#1c1830;padding:8px}
+  .dark{background:#232c64;padding:8px}
+  pre{background:#141a3c;padding:8px;white-space:pre-wrap;max-width:900px}
+</style></head><body>
+<div id="controls"></div>
+<canvas id="cv"></canvas>
+<pre id="perf">measuring...</pre>
+<div id="extra"></div>
+<script src="../js/core.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function(){ 'use strict';
+var A=DL.art, $=function(s){ return document.querySelector(s); };
+function rngOf(seed){ var a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function geoOf(W,H){ return {W:W,H:H,cx:W>>1,hy:Math.floor(H*.36),sy:Math.round(H*.40),R:Math.round(Math.min(W*.25,H*.26)),forkY:Math.round(H*.76),ty0:Math.round(H*.95)}; }
+var GEO={d:[320,200],p:[187,234],min:[160,150],max:[380,300],tall:[160,300],wide:[380,150]};
+var FX={none:{},right:{chosen:1,ok:true},rightL:{chosen:-1,ok:true},wrong:{chosen:-1,ok:false},wrongR:{chosen:1,ok:false},t3:{threat:.3},t9:{threat:.9},t10:{threat:1},fever:{fever:1},dawn:{dawn:1},dawnHalf:{dawn:.5}};
+var S={b:'meadow',g:'d',fx:'none',p:'0',view:'scene',cloak:A.CLOAKS[0].id,lantern:A.LANTERNS[0].id,seed:'7',n:'0',swarm:'1',t:'',z:'',ui:'1',ghost:'0',legend:'none',spirit:'none',tier:'rare',flare:'0'};
+function readHash(){ location.hash.slice(1).split('&').forEach(function(kv){ var q=kv.split('='); if(q[0] in S) S[q[0]]=decodeURIComponent(q[1]||''); }); }
+function writeHash(){ var s=Object.keys(S).map(function(k){ return k+'='+encodeURIComponent(S[k]); }).join('&'); if(location.hash.slice(1)!==s) history.replaceState(null,'','#'+s); }
+function fxOf(name){ var f=FX[name]||{}; return {chosen:f.chosen||0,ok:f.ok===undefined?null:f.ok,threat:f.threat===undefined?null:f.threat,fever:f.fever||0,dawn:f.dawn||0}; }
+
+function bar(label,key,opts){ var d=document.createElement('div'); d.className='bar'; d.innerHTML='<span>'+label+'</span>';
+  opts.forEach(function(o){ var b=document.createElement('button'); b.textContent=o; b.className=S[key]===String(o)?'on':''; b.onclick=function(){ S[key]=String(o); apply(); }; d.appendChild(b); }); return d; }
+function controls(){ var c=$('#controls'); c.innerHTML=''; if(S.ui==='0') return;
+  c.appendChild(bar('view','view',['scene','gallery','sprites']));
+  c.appendChild(bar('biome','b',A.BIOMES)); c.appendChild(bar('geometry','g',Object.keys(GEO)));
+  c.appendChild(bar('fx','fx',Object.keys(FX))); c.appendChild(bar('progress','p',['0','0.25','0.5','0.75','1']));
+  c.appendChild(bar('fork n','n',['0','1','2','3','4'])); c.appendChild(bar('swarm','swarm',['1','0']));
+  c.appendChild(bar('cloak','cloak',A.CLOAKS.map(function(q){ return q.id; }))); c.appendChild(bar('lantern','lantern',A.LANTERNS.map(function(q){ return q.id; })));
+  c.appendChild(bar('ghost','ghost',['0','1'])); c.appendChild(bar('legend','legend',['none','DRAGON','PHOENIX']));
+  c.appendChild(bar('spirit','spirit',['none'].concat(A.SPIRIT_IDS))); c.appendChild(bar('tier','tier',Object.keys(TIERS))); c.appendChild(bar('flare','flare',['0','0.25','0.5','0.75','1','pulse']));
+}
+
+/* build the scene the way the game would: n forks walked, each passing prev */
+function sceneFor(biome,gk,seed,n,p){ var g=geoOf(GEO[gk][0],GEO[gk][1]), r=rngOf(+seed*977+13), sc=null; for(var i=0;i<=+n;i++) sc=A.makeScene(biome,g,r,sc,+p); return sc; }
+function swarm(ctx,g,seed){ var r=rngOf(seed+5); for(var i=0;i<80;i++){ var a=r()*6.283, q=Math.sqrt(r())*g.R, x=Math.round(g.cx+Math.cos(a)*q), y=Math.round(g.sy+Math.sin(a)*q);
+    ctx.fillStyle='rgba(255,200,90,.42)'; ctx.fillRect(x-1,y,3,1); ctx.fillRect(x,y-1,1,3); ctx.fillStyle='#fff3b8'; ctx.fillRect(x,y,1,1); } }
+function frame(ctx,sc,t,fx,o){ var g=sc.geo; o=o||{};
+  A.drawBack(ctx,sc,t,fx);
+  if(o.legend&&LEGENDS.indexOf(o.legend)>=0){ var d=o.legend==='PHOENIX'?-1:1, u=(t/3.6)%1; A.drawLegend(ctx,o.legend,Math.round(d>0?-36+(g.W+72)*u:g.W+36-(g.W+72)*u),Math.round(g.H*.13+Math.sin(t*2.4)*4),t,{flip:d<0}); }
+  if(o.swarm!==false) swarm(ctx,g,3);
+  var wx=g.cx, wy=g.ty0, moving=false;
+  if(fx.ok!=null&&fx.chosen){ var s=.45; wx=g.cx+fx.chosen*g.W*.46*s; wy=g.forkY+(g.H*.52-g.forkY)*s; moving=true; }
+  if(o.ghost) A.drawWalker(ctx,wx-10,wy+(moving?2:0),Math.floor(t*6)+1,{moving:moving,ghost:true,glow:0});
+  if(o.spirit&&o.spirit!=='none') A.drawSpirit(ctx,o.spirit,wx-13,wy+(moving?2:0),t,{color:TIERS[o.tier]||TIERS.rare,moving:moving,frame:Math.floor(t*6)+1,flare:o.flare==='pulse'?Math.max(0,1-(t%2)*1.6):+o.flare||0});
+  A.drawWalker(ctx,wx,wy,Math.floor(t*6),{moving:moving,cloak:o.cloak,lantern:o.lantern,glow:o.glow==null?1:o.glow});
+  A.drawFront(ctx,sc,t,fx); }
+
+var cur=null, raf=0, raf2=0, raf3=0, LEGENDS=['DRAGON','PHOENIX'], NINE=['OWL','CAT','TORTOISE','STAG','OTTER','HERON','FOX','HARE','SPARROW'], ALL=NINE.concat(LEGENDS);
+var TIERS={common:'#6f8f4e',rare:'#3d8fc9',epic:'#8f6ad8',legendary:'#e39a1f'}; if(window.DL&&DL.TIERS) Object.keys(DL.TIERS).forEach(function(k){ TIERS[k]=DL.TIERS[k].color; });
+var NEW_ICONS=['shadow','maker','gem','save','lock'], TIER_COLS=(window.DL&&DL.TIERS)?Object.keys(DL.TIERS).map(function(k){ return DL.TIERS[k].color; }):['#6f8f4e','#3d8fc9','#8f6ad8','#e39a1f'];
+function apply(){ writeHash(); controls(); cancelAnimationFrame(raf); cancelAnimationFrame(raf2); cancelAnimationFrame(raf3); var cv=$('#cv'), ex=$('#extra'); ex.innerHTML='';
+  if(S.view==='scene'){ cv.style.display='block'; cur=sceneFor(S.b,S.g,S.seed,S.n,S.p); var g=cur.geo, k=S.z?+S.z:Math.max(1,Math.min(4,Math.floor((window.innerWidth-24)/g.W),Math.floor(700/g.H)));
+    cv.width=g.W; cv.height=g.H; cv.style.width=g.W*k+'px'; cv.style.height=g.H*k+'px'; var ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+    var fx=fxOf(S.fx), draw=function(){ var t=S.t!==''?+S.t:performance.now()/1000; frame(ctx,cur,t,fx,{cloak:S.cloak,lantern:S.lantern,swarm:S.swarm==='1',ghost:S.ghost==='1',legend:S.legend,spirit:S.spirit,tier:S.tier,flare:S.flare}); };
+    draw(); var loop=function(){ draw(); raf=requestAnimationFrame(loop); }; raf=requestAnimationFrame(loop);
+    $('#perf').textContent=perfText();
+  } else if(S.view==='gallery'){ cv.style.display='none'; $('#perf').textContent=''; var row=document.createElement('div'); row.className='row';
+    A.BIOMES.forEach(function(b){ ['0','1'].forEach(function(p){ var sc=sceneFor(b,S.g,S.seed,S.n,p), g=sc.geo, c=document.createElement('canvas'); c.width=g.W; c.height=g.H; var z=+S.z||1; c.style.width=g.W*z+'px'; c.style.height=g.H*z+'px';
+      frame(c.getContext('2d'),sc,S.t!==''?+S.t:3,fxOf(S.fx),{cloak:S.cloak,lantern:S.lantern,ghost:S.ghost==='1',legend:S.legend,spirit:S.spirit,tier:S.tier,flare:S.flare}); var cell=document.createElement('div'); cell.className='cell'; cell.appendChild(c); cell.appendChild(document.createTextNode(b+' p='+p)); row.appendChild(cell); }); });
+    ex.appendChild(row);
+  } else { cv.style.display='none'; $('#perf').textContent=''; sprites(ex); }
+}
+function sprites(ex){
+  var h=function(t){ var e=document.createElement('h2'); e.textContent=t; ex.appendChild(e); };
+  h('walker: cloaks (rows) by lanterns (columns), frames 0 and 1, on grass, path, night');
+  var bgs=['#5fb548','#dfb878','#22446e','#eef4fa'], c=document.createElement('canvas'), cw=A.LANTERNS.length*34+4, chh=A.CLOAKS.length*24+4; c.width=cw; c.height=chh*2; c.style.width=cw*4+'px'; c.style.height=chh*8+'px';
+  var x=c.getContext('2d');
+  [0,1].forEach(function(half){ A.CLOAKS.forEach(function(cl,j){ x.fillStyle=bgs[(j+half*2)%4]; x.fillRect(0,half*chh+j*24,cw,24);
+    A.LANTERNS.forEach(function(la,i){ A.drawWalker(x,10+i*34,half*chh+j*24+21,0,{moving:false,cloak:cl.id,lantern:la.id,glow:half?1:.4}); A.drawWalker(x,25+i*34,half*chh+j*24+21,1,{moving:true,cloak:cl.id,lantern:la.id,glow:half?1:.4}); }); }); });
+  ex.appendChild(c);
+  var d=document.createElement('div'); d.className='row'; A.CLOAKS.forEach(function(cl){ d.innerHTML+='<div class="cell"><div style="width:24px;height:24px;background:'+cl.swatch+'"></div>'+cl.id+'<br>'+cl.name+'</div>'; });
+  A.LANTERNS.forEach(function(la){ d.innerHTML+='<div class="cell"><div style="width:24px;height:24px;border-radius:12px;background:'+la.swatch+'"></div>'+la.id+'<br>'+la.name+'</div>'; }); ex.appendChild(d);
+  h('spirits (2.2): each creature in each tier aura, standing and stepping, beside the traveller, on meadow, night hollow, snow and wood path');
+  var sb=['meadow','hollow','snow','wood'].map(function(b,i){ var L=sceneFor(b,'d',3,0,.5).look||{}; return i===3?(L.path||[0,0,'#e0b070'])[2]:(L.ground||[0,0,'#5fb548'])[2]; }), tk=Object.keys(TIERS);
+  var sc2=document.createElement('canvas'); sc2.width=A.SPIRIT_IDS.length*17*2+22; sc2.height=sb.length*4*24; sc2.style.width=sc2.width*2+'px'; sc2.style.height=sc2.height*2+'px'; x=sc2.getContext('2d');
+  sb.forEach(function(bg,j){ x.fillStyle=bg; x.fillRect(0,j*96,sc2.width,96); tk.forEach(function(k,q){ var yy=j*96+q*24+21; A.SPIRIT_IDS.forEach(function(id,i){ A.drawSpirit(x,id,i*34+10,yy,0,{color:TIERS[k]}); A.drawSpirit(x,id,i*34+27,yy,.5,{color:TIERS[k],moving:true,frame:1}); }); A.drawWalker(x,sc2.width-9,yy,0,{glow:.3}); }); });
+  ex.appendChild(sc2);
+  h('spirits: the commit flare from 1 down to 0, then flipped, half alpha, and an unknown id (falls back to the ghost)');
+  var sf=document.createElement('canvas'); sf.width=A.SPIRIT_IDS.length*34; sf.height=9*34; sf.style.width=sf.width*2+'px'; sf.style.height=sf.height*2+'px'; x=sf.getContext('2d');
+  [1,.8,.6,.4,.2,0].forEach(function(f,r){ x.fillStyle=r%2?'#1d3662':'#4f8c64'; x.fillRect(0,r*34,sf.width,34); A.SPIRIT_IDS.forEach(function(id,i){ A.drawSpirit(x,id,i*34+17,r*34+26,.2,{color:TIERS[tk[i%4]],flare:f}); }); });
+  x.fillStyle='#e0ecf8'; x.fillRect(0,204,sf.width,102);
+  A.SPIRIT_IDS.forEach(function(id,i){ A.drawSpirit(x,id,i*34+17,230,0,{color:TIERS[tk[i%4]],flip:true}); A.drawSpirit(x,id,i*34+17,264,0,{color:TIERS[tk[i%4]],alpha:.5}); A.drawSpirit(x,i%2?'UNICORN':null,i*34+17,298,i,{color:TIERS.epic,moving:true}); });
+  ex.appendChild(sf);
+  h('spirits live: walking with the pulse, a flare every two seconds');
+  var sl=document.createElement('canvas'); sl.width=A.SPIRIT_IDS.length*30; sl.height=60; sl.style.width=sl.width*3+'px'; sl.style.height=sl.height*3+'px'; ex.appendChild(sl);
+  var slx=sl.getContext('2d'), liveS=function(){ var t=performance.now()/1000; slx.fillStyle='#5fb548'; slx.fillRect(0,0,sl.width,30); slx.fillStyle='#1d3662'; slx.fillRect(0,30,sl.width,30);
+    A.SPIRIT_IDS.forEach(function(id,i){ var f=Math.max(0,1-((t+i*.18)%2)*1.6); A.drawSpirit(slx,id,i*30+15,24,t,{color:TIERS[tk[i%4]],moving:true}); A.drawSpirit(slx,id,i*30+15,54,t,{color:TIERS[tk[(i+2)%4]],flare:f,flip:true}); }); raf3=requestAnimationFrame(liveS); }; liveS();
+  h('spiritSVG(id, scale, {color}) for menus, on light and dark');
+  ['light','dark'].forEach(function(k){ d=document.createElement('div'); d.className='row '+k; A.SPIRIT_IDS.forEach(function(id,i){ d.innerHTML+='<div class="cell">'+A.spiritSVG(id,4,{color:TIERS[tk[i%4]]})+'<br>'+id+'</div>'; }); d.innerHTML+='<div class="cell">'+A.spiritSVG('CAT',2,{color:TIERS.epic})+A.spiritSVG('NOPE',2)+'<br>x2, unknown</div>'; ex.appendChild(d); });
+  h('ghost walker beside the traveller, frames 0 and 1, on every biome ground (far and near) and on the path');
+  var gb=[]; A.BIOMES.forEach(function(b){ var sc=sceneFor(b,'d',3,0,.5), L=sc.look||{}; gb.push([b,(L.ground||['#5fb548'])[1]]); gb.push([b,(L.ground||[0,0,0,'#3a9a4a'])[3]]); gb.push([b+' path',(L.path||[0,0,'#dfb878'])[2]]); });
+  c=document.createElement('canvas'); c.width=gb.length*36; c.height=28; c.style.width=c.width*4+'px'; c.style.height=c.height*4+'px'; x=c.getContext('2d');
+  gb.forEach(function(q,i){ x.fillStyle=q[1]; x.fillRect(i*36,0,36,28); A.drawWalker(x,i*36+10,24,i,{moving:true,ghost:true,glow:0}); A.drawWalker(x,i*36+24,24,i,{moving:true,glow:.6}); });
+  ex.appendChild(c); d=document.createElement('div'); d.textContent=gb.map(function(q){ return q[0]; }).join(' | '); ex.appendChild(d);
+  h('walkerSVG ghost (4th argument true or {ghost:true})'); d=document.createElement('div'); d.className='row';
+  ['dark','light'].forEach(function(k){ var e=document.createElement('div'); e.className='row '+k; e.innerHTML=A.walkerSVG('poppy','amber',5)+A.walkerSVG('poppy','amber',5,true)+A.walkerSVG('moss','moon',5,{ghost:true}); d.appendChild(e); }); ex.appendChild(d);
+  ['light','dark'].forEach(function(k){ h('legends on '+k+': scale 2, 3, 4, 6, 9 and silhouettes'); d=document.createElement('div'); d.className='row '+k;
+    LEGENDS.forEach(function(id){ [2,3,4,6,9].forEach(function(z){ d.innerHTML+='<div class="cell">'+A.creatureSVG(id,z)+'<br>'+id+' x'+z+'</div>'; });
+      d.innerHTML+='<div class="cell">'+A.creatureSVG(id,6,{silhouette:true})+'<br>silhouette</div><div class="cell">'+A.creatureSVG(id,2,{silhouette:true,color:'#e39a1f'})+'<br>x2</div>'; }); ex.appendChild(d); });
+  h('legends in flight: frames at x4 (plain, flipped, half alpha), then live on every sky');
+  var lf=document.createElement('canvas'); lf.width=4*40+4; lf.height=3*2*26+4; lf.style.width=lf.width*4+'px'; lf.style.height=lf.height*4+'px'; x=lf.getContext('2d'); x.fillStyle='#4d9be0'; x.fillRect(0,0,lf.width,lf.height);
+  x.fillStyle='#ffc870'; x.fillRect(0,52,lf.width,52); x.fillStyle='#232c64'; x.fillRect(0,104,lf.width,56);
+  LEGENDS.forEach(function(id,j){ var fps=id==='DRAGON'?7:8; [0,1,2].forEach(function(r){ [0,1,2,3].forEach(function(f){ A.drawLegend(x,id,22+f*40,15+(r*2+j)*26,(f+.5)/fps,{flip:r===1,alpha:r===2?.5:1}); }); }); });
+  ex.appendChild(lf);
+  var lv=document.createElement('canvas'); lv.width=A.BIOMES.length*2*60; lv.height=34; lv.style.width=lv.width*3+'px'; lv.style.height=lv.height*3+'px'; ex.appendChild(lv);
+  var skies=[]; A.BIOMES.forEach(function(b){ ['0','1'].forEach(function(pp){ var sc=sceneFor(b,'d',3,0,pp); skies.push(sc.sky); }); });
+  var lx2=lv.getContext('2d'), live=function(){ var t=performance.now()/1000; skies.forEach(function(sk,i){ lx2.drawImage(sk,40,6,60,34,i*60,0,60,34); A.drawLegend(lx2,i%2?'PHOENIX':'DRAGON',i*60+30,17+Math.sin(t*2.4+i)*3,t,{flip:i%4>1}); }); raf2=requestAnimationFrame(live); }; live();
+  h('new icons (2.1) on light and dark, then flat colour, then the gem in each tier colour at x2, x3, x5');
+  ['light','dark'].forEach(function(k){ d=document.createElement('div'); d.className='row '+k; NEW_ICONS.forEach(function(n){ d.innerHTML+='<div class="cell">'+A.icon(n,5)+'<br>'+n+'</div><div class="cell">'+A.icon(n,2)+'</div><div class="cell">'+A.icon(n,3,{color:k==='light'?'#7a6650':'#fdf3d0'})+'</div>'; });
+    TIER_COLS.forEach(function(tc){ d.innerHTML+='<div class="cell">'+A.icon('gem',2,{color:tc})+' '+A.icon('gem',3,{color:tc})+' '+A.icon('gem',5,{color:tc})+'<br>'+tc+'</div>'; }); ex.appendChild(d); });
+  h('walkerSVG (addition)'); d=document.createElement('div'); d.className='row dark'; A.CLOAKS.forEach(function(cl,i){ d.innerHTML+=A.walkerSVG(cl.id,A.LANTERNS[i%A.LANTERNS.length].id,5); }); ex.appendChild(d);
+  ['light','dark'].forEach(function(k){ h('creatures on '+k); d=document.createElement('div'); d.className='row '+k;
+    ALL.forEach(function(id){ d.innerHTML+='<div class="cell">'+A.creatureSVG(id,6)+'<br>'+id+'</div>'; }); ex.appendChild(d); });
+  h('creature silhouettes'); d=document.createElement('div'); d.className='row light';
+  ALL.forEach(function(id){ d.innerHTML+='<div class="cell">'+A.creatureSVG(id,6,{silhouette:true})+'<br>'+id+'</div>'; }); ex.appendChild(d);
+  d=document.createElement('div'); d.className='row dark'; ALL.forEach(function(id){ d.innerHTML+=A.creatureSVG(id,3,{silhouette:true,color:'#5b4a9a'})+A.creatureSVG(id,2); }); ex.appendChild(d);
+  var names=['jar','flame','flameOut','star','starOff','medalBronze','medalSilver','medalGold','medalMoon','lock','check','lantern','leaf','sun','moon','note','noteOff','arrowL','arrowR','eye','shadow','maker','gem','save'];
+  ['light','dark'].forEach(function(k){ h('icons on '+k); d=document.createElement('div'); d.className='row '+k; names.forEach(function(n){ d.innerHTML+='<div class="cell">'+A.icon(n,5)+'<br>'+n+'</div>'; }); ex.appendChild(d); });
+  h('palette ('+Object.keys(A.PAL).length+' colours)'); d=document.createElement('div'); d.className='row'; Object.keys(A.PAL).forEach(function(n){ d.innerHTML+='<div class="cell"><div style="width:30px;height:22px;background:'+A.PAL[n]+'"></div>'+n+'</div>'; }); ex.appendChild(d);
+}
+
+/* ---------- measurements and checks ---------- */
+function timeScene(biome,gk,reps){ var g=geoOf(GEO[gk][0],GEO[gk][1]), r=rngOf(99), c=document.createElement('canvas'); c.width=g.W; c.height=g.H; var ctx=c.getContext('2d'), sc=null, mk=[], fr=[], i, t0, fx=fxOf(biome==='hollow'?'t9':'fever');
+  for(i=0;i<reps;i++){ t0=performance.now(); sc=A.makeScene(biome,g,r,sc,i/reps); A.drawBack(ctx,sc,i,fx); mk.push(performance.now()-t0); }
+  for(i=0;i<120;i++){ t0=performance.now(); A.drawBack(ctx,sc,i/60,fx); A.drawWalker(ctx,g.cx,g.ty0,i,{moving:true,glow:1}); A.drawFront(ctx,sc,i/60,fx); fr.push(performance.now()-t0); }
+  var st=function(a){ a=a.slice().sort(function(p,q){ return p-q; }); return {med:+a[a.length>>1].toFixed(2),max:+a[a.length-1].toFixed(2)}; };
+  return {make:st(mk),frame:st(fr)}; }
+function perfAll(){ var out={}; ['d','p','max'].forEach(function(gk){ A.BIOMES.forEach(function(b){ timeScene(b,gk,3); out[b+'/'+gk]=timeScene(b,gk,12); }); }); return out; }
+function perfText(){ var a=timeScene(S.b,S.g,3); a=timeScene(S.b,S.g,12); return S.b+' '+GEO[S.g].join('x')+'  makeScene+first drawBack: median '+a.make.med+' ms, max '+a.make.max+' ms   |   full frame (back+walker+front, worst fx): median '+a.frame.med+' ms, max '+a.frame.max+' ms'; }
+/* the fairness rule: every pixel within R+2 of the swarm centre is exactly groveColor after back + walker + front */
+function groveCheck(atFork){ var bad=[], n=0;   // atFork puts the walker on the fork, where its hat can reach the stage on very short canvases
+  Object.keys(GEO).forEach(function(gk){ A.BIOMES.forEach(function(b){ Object.keys(FX).forEach(function(fk){ var sc=sceneFor(b,gk,3,1,.5), g=sc.geo, c=document.createElement('canvas'); c.width=g.W; c.height=g.H; var ctx=c.getContext('2d'), fx=fxOf(fk);
+    [0.3,7.7].forEach(function(t){ A.drawBack(ctx,sc,t,fx); A.drawWalker(ctx,g.cx,atFork?g.forkY:g.ty0,0,{moving:true,glow:1}); A.drawFront(ctx,sc,t,fx);
+      var d=ctx.getImageData(0,0,g.W,g.H).data, want=sc.groveColor.toLowerCase(), R2=(g.R+2)*(g.R+2), miss=0;
+      for(var y=0;y<g.H;y++) for(var x=0;x<g.W;x++){ if((x-g.cx)*(x-g.cx)+(y-g.sy)*(y-g.sy)>R2) continue; var o=(y*g.W+x)*4, hx='#'+((1<<24)|(d[o]<<16)|(d[o+1]<<8)|d[o+2]).toString(16).slice(1); if(hx!==want) miss++; }
+      n++; if(miss) bad.push(b+'/'+gk+'/'+fk+'/t'+t+': '+miss+' px'); }); }); }); });
+  var lum=A.BIOMES.map(function(b){ return b+' '+A.BIOME_INFO[b].groveColor+' L='+A.luminance(A.BIOME_INFO[b].groveColor).toFixed(3); });
+  return {cases:n,bad:bad,lum:lum}; }
+/* 2.1: the walk-off as the game plays it (traveller, ghost beside it, a legend crossing the sky), on short canvases too.
+   The stage must stay one colour at every step, and on canvases under 170 high the tree base must stop above the hat at the fork. */
+function walkCheck(){ var bad=[], n=0, sizes=[[160,150],[240,150],[380,150],[187,156],[320,160],[256,166],[320,170],[320,200],[187,234],[380,300]], hatRows=[];
+  sizes.forEach(function(wh){ ['wood','hollow','snow'].forEach(function(b){ var g=geoOf(wh[0],wh[1]), sc=A.makeScene(b,g,rngOf(41),null,.4), c=document.createElement('canvas'); c.width=g.W; c.height=g.H; var ctx=c.getContext('2d'), want=sc.groveColor.toLowerCase(), R2=(g.R+2)*(g.R+2);
+    // the picture with nobody in it, to see what the hat covers at the fork
+    A.drawBack(ctx,sc,1,fxOf('none')); var base=ctx.getImageData(0,0,g.W,g.H).data, hatTop=g.forkY+4-15, over=0;
+    for(var y=hatTop;y<hatTop+4;y++) for(var x=g.cx-5;x<=g.cx+4;x++){ var o=(y*g.W+x)*4, col='#'+((1<<24)|(base[o]<<16)|(base[o+1]<<8)|base[o+2]).toString(16).slice(1); if(col===want) over++; }
+    if(b==='wood') hatRows.push(wh.join('x')+': '+over+' px of tree shade under the hat at the fork'); if(over) bad.push(b+' '+wh.join('x')+': hat over the tree base ('+over+' px)');
+    [-1,1].forEach(function(side){ for(var k=0;k<=24;k++){ var u=k/24, wx=g.cx, wy, t=k/8, fx={chosen:side,ok:u>.3?true:null,threat:b==='hollow'?.5:null,fever:0,dawn:0};
+      if(u<.4) wy=g.ty0+(g.forkY+4-g.ty0)*(u/.4); else { var v=(u-.4)/.6*.55; wx=g.cx+side*g.W*.46*v; wy=g.forkY+4+(g.H*.52+6-g.forkY-4)*v; }
+      A.drawBack(ctx,sc,t,fx); A.drawLegend(ctx,k%2?'DRAGON':'PHOENIX',Math.round(-36+(g.W+72)*u),Math.round(g.H*.13+Math.sin(t*2.4)*4),t,{flip:k%2===0});
+      A.drawWalker(ctx,Math.round(wx)-10,Math.round(wy)+(u<.4?0:2),k+1,{moving:true,ghost:true,glow:0}); A.drawSpirit(ctx,A.SPIRIT_IDS[(k+wh[0])%A.SPIRIT_IDS.length],Math.round(wx)-13,Math.round(wy)+(u<.4?0:2),t,{color:TIERS.legendary,moving:true,frame:k,flare:k%5===0?1:k%5===1?.5:0,flip:side<0}); A.drawWalker(ctx,Math.round(wx),Math.round(wy),k,{moving:true,glow:1}); A.drawFront(ctx,sc,t,fx);
+      var d=ctx.getImageData(0,0,g.W,g.H).data, miss=0;
+      for(var yy=g.sy-g.R-2;yy<=g.sy+g.R+2;yy++) for(var xx=g.cx-g.R-2;xx<=g.cx+g.R+2;xx++){ if((xx-g.cx)*(xx-g.cx)+(yy-g.sy)*(yy-g.sy)>R2) continue; var q=(yy*g.W+xx)*4, hx='#'+((1<<24)|(d[q]<<16)|(d[q+1]<<8)|d[q+2]).toString(16).slice(1); if(hx!==want) miss++; }
+      n++; if(miss) bad.push(b+' '+wh.join('x')+' side '+side+' step '+k+': '+miss+' px'); } }); }); });
+  return {cases:n,bad:bad,hat:hatRows}; }
+/* 2.1: the new pieces answer the way the contract says */
+function newChecks(){ var out=[], ok=function(name,pass){ out.push((pass?'ok   ':'FAIL ')+name); };
+  // the other checks jump about in time, which can leave the module reading t as milliseconds; a few steady frames settle it back to seconds
+  var ps=sceneFor('meadow','min',1,0,0), pc=document.createElement('canvas'); pc.width=ps.geo.W; pc.height=ps.geo.H; for(var pi=0;pi<10;pi++) A.drawBack(pc.getContext('2d'),ps,pi*.1,{});
+  var svgOk=function(s,w,h){ return typeof s==='string'&&s.indexOf('<svg')===0&&s.indexOf('width="'+w+'"')>0&&s.indexOf('height="'+h+'"')>0&&s.indexOf('<rect')>0; };
+  LEGENDS.forEach(function(id){ ok(id+' portrait is 16x16',svgOk(A.creatureSVG(id,4),64,64)); var sil=A.creatureSVG(id,4,{silhouette:true,color:'#123456'}), fills=sil.match(/fill="[^"]+"/g)||[];
+    ok(id+' silhouette is one colour',fills.length>0&&fills.every(function(f){ return f==='fill="#123456"'; })); ok(id+' is in CREATURE_IDS',A.CREATURE_IDS.indexOf(id)>=0); });
+  ok('eleven portraits share one size',ALL.every(function(id){ return svgOk(A.creatureSVG(id,2),32,32); }));
+  NEW_ICONS.forEach(function(nm){ ok('icon '+nm,A.icon(nm,2).indexOf('<rect')>0&&A.ICON_NAMES.indexOf(nm)>=0); });
+  var g1=A.icon('gem',3,{color:'#e39a1f'}), g2=A.icon('gem',3,{color:'#3d8fc9'}); ok('gem takes a colour and keeps its facets',g1!==g2&&g1.indexOf('#e39a1f')>0&&(g1.match(/fill="#[0-9a-f]{6}"/g)||[]).filter(function(v,i,a){ return a.indexOf(v)===i; }).length>=3);
+  ok('gem with a colour it cannot mix falls back to flat',A.icon('gem',2,{color:'teal'}).indexOf('fill="teal"')>0);
+  ok('unknown icon is empty',A.icon('nope',2)==='');
+  ok('walkerSVG ghost differs and is ringed',A.walkerSVG('poppy','amber',4,true)!==A.walkerSVG('poppy','amber',4)&&A.walkerSVG('poppy','amber',4,{ghost:true})===A.walkerSVG('moss','amber',4,true)&&svgOk(A.walkerSVG('poppy','amber',4,true),60,68));
+  ok('walkerSVG without a 4th argument is unchanged',svgOk(A.walkerSVG('poppy','amber',4),52,60));
+  var c=document.createElement('canvas'); c.width=80; c.height=40; var x=c.getContext('2d'), ink=function(){ var d=x.getImageData(0,0,80,40).data, k=0; for(var i=3;i<d.length;i+=4) if(d[i]) k++; return k; };
+  A.drawLegend(x,'UNICORN',40,20,0,{}); A.drawLegend(x,null,40,20,0); ok('drawLegend ignores unknown ids',ink()===0);
+  A.drawLegend(x,'DRAGON',40,20,0,{alpha:0}); ok('alpha 0 draws nothing',ink()===0);
+  LEGENDS.forEach(function(id){ var set={}, sz=A.LEGEND_SIZE[id]; for(var t=0;t<1;t+=.03){ x.clearRect(0,0,80,40); A.drawLegend(x,id,40,20,t,{}); var d=x.getImageData(0,0,80,40).data, sig=0; for(var yy=0;yy<40;yy++) for(var xx=40-8;xx<40+(sz.w>>1);xx++) if(d[(yy*80+xx)*4+3]>250) sig=(sig*31+yy*80+xx)|0; set[sig]=1; }
+    var nf=Object.keys(set).length; ok(id+' in flight: '+nf+' frames, '+sz.w+' by '+sz.h+' px',nf>=2&&nf<=4&&sz.w>=26&&sz.w<=34); });
+  x.clearRect(0,0,80,40); A.drawLegend(x,'DRAGON',40,20,.2,{}); var a1=x.getImageData(0,0,80,40).data; x.clearRect(0,0,80,40); A.drawLegend(x,'DRAGON',40,20,.2,{flip:true}); var a2=x.getImageData(0,0,80,40).data, mirrored=true;
+  for(var yy=4;yy<36&&mirrored;yy++) for(var xx=22;xx<58;xx++){ var p=(yy*80+xx)*4, q=(yy*80+(79-xx))*4; if(a1[p+3]>250&&a2[q+3]<250){ mirrored=false; break; } } ok('flip mirrors the sprite',mirrored);
+  x.clearRect(0,0,80,40); x.globalAlpha=1; A.drawWalker(x,20,30,0,{ghost:true}); var before=ink(); ok('ghost walker draws, and leaves globalAlpha alone',before>100&&x.globalAlpha===1);
+  var d2=x.getImageData(0,0,80,40).data, warm=0; for(var i2=0;i2<d2.length;i2+=4) if(d2[i2+3]>40&&d2[i2]>d2[i2+2]+30) warm++; ok('ghost has no warm pixels',warm===0);
+  // 2.2: spirits
+  var px=function(){ var d=x.getImageData(0,0,80,40).data, n=0, sig=0; for(var i=0;i<d.length;i+=4) if(d[i+3]>200){ n++; sig=(sig*31+i+d[i]*7+d[i+1]*3+d[i+2])|0; } return {n:n,sig:sig,d:d}; };
+  var has=function(d,hex){ var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16), n=0; for(var i=0;i<d.length;i+=4) if(d[i+3]>200&&Math.abs(d[i]-r)<10&&Math.abs(d[i+1]-g)<10&&Math.abs(d[i+2]-b)<10) n++; return n; };
+  ok('eleven spirits, one per creature',A.SPIRIT_IDS.length===11&&ALL.every(function(id){ return A.SPIRIT_IDS.indexOf(id)>=0; }));
+  var sigs={}, sizeOk=true, frameOk=true, auraOk=true, keepOk=true, flareOk=true;
+  ALL.forEach(function(id,i){ var col=TIERS[Object.keys(TIERS)[i%4]];
+    x.clearRect(0,0,80,40); x.globalAlpha=.9; x.globalCompositeOperation='lighter'; A.drawSpirit(x,id,40,30,0,{color:col}); if(Math.abs(x.globalAlpha-.9)>.001||x.globalCompositeOperation!=='lighter') keepOk=false; x.globalAlpha=1; x.globalCompositeOperation='source-over';
+    x.clearRect(0,0,80,40); A.drawSpirit(x,id,40,30,0,{color:col}); var a=px(); sigs[a.sig]=1; if(has(a.d,col)<12) auraOk=false;
+    var lo=99, hi=0, top=99, bot=0; for(var yy=0;yy<40;yy++) for(var xx=0;xx<80;xx++) if(a.d[(yy*80+xx)*4+3]>200){ lo=Math.min(lo,xx); hi=Math.max(hi,xx); top=Math.min(top,yy); bot=Math.max(bot,yy); }
+    var w=hi-lo+1-4, hh=bot-top+1-4; if(w<8||w>16||hh<7||hh>16||bot<30||bot>33) sizeOk=false;
+    x.clearRect(0,0,80,40); A.drawSpirit(x,id,40,30,0,{color:col,moving:true,frame:1}); if(px().sig===a.sig) frameOk=false;
+    x.clearRect(0,0,80,40); A.drawSpirit(x,id,40,30,0,{color:col,flare:1}); var f1=px().n; x.clearRect(0,0,80,40); A.drawSpirit(x,id,40,30,0,{color:col,flare:.4}); var f2=px().n; if(!(f1>f2&&f2>a.n)) flareOk=false; });
+  ok('each spirit is its own shape',Object.keys(sigs).length===11); ok('spirits are 8 to 16 px wide, 7 to 16 tall, feet on the line',sizeOk); ok('two walk frames each',frameOk);
+  ok('the aura is in the colour asked for',auraOk); ok('the flare widens the aura as it rises',flareOk); ok('drawSpirit leaves globalAlpha and the composite mode alone',keepOk);
+  x.clearRect(0,0,80,40); A.drawSpirit(x,'FOX',40,30,0,{color:'#3d8fc9'}); var s1=px(); x.clearRect(0,0,80,40); A.drawSpirit(x,'FOX',40,30,0,{color:'#3d8fc9',flip:true}); var s2=px(); ok('flip changes the spirit',s1.sig!==s2.sig&&s1.n===s2.n);
+  x.clearRect(0,0,80,40); A.drawSpirit(x,'FOX',40,30,0,{color:'#3d8fc9',alpha:0}); ok('alpha 0 draws no spirit',ink()===0);
+  x.clearRect(0,0,80,40); A.drawSpirit(x,'UNICORN',40,30,0,{color:'#3d8fc9'}); var u1=ink(); x.clearRect(0,0,80,40); A.drawSpirit(x,undefined,40,30,0); ok('an unknown id draws the ghost traveller',u1>100&&ink()>100&&x.globalAlpha===1);
+  x.clearRect(0,0,80,40); A.drawSpirit(x,'OWL',40,30,3.3,{color:'#8f6ad8'}); var r0=px().sig, was=DL.reduced; DL.reduced=true; var still=true, first=null; [0,.3,.6,.9,1.2].forEach(function(t){ x.clearRect(0,0,80,40); A.drawSpirit(x,'OWL',40,30,t,{color:'#8f6ad8'}); var q=px().sig; if(first===null) first=q; else if(q!==first) still=false; }); DL.reduced=was;
+  var moves=false; [0,.3,.6,.9,1.2].forEach(function(t){ x.clearRect(0,0,80,40); A.drawSpirit(x,'OWL',40,30,t,{color:'#8f6ad8'}); if(px().sig!==r0) moves=true; }); ok('the aura pulses with t, and holds still under reduced motion',still&&moves);
+  ALL.forEach(function(id){ var sv=A.spiritSVG(id,3,{color:'#e39a1f'}), m=/width="(\d+)" height="(\d+)"/.exec(sv)||[]; ok('spiritSVG '+id+' '+m[1]+'x'+m[2],sv.indexOf('<svg')===0&&+m[1]>=48&&+m[1]<=78&&+m[2]>=45&&+m[2]<=78&&sv.indexOf('#e39a1f')>0&&sv.indexOf('<rect')>0); });
+  ok('spiritSVG without a colour, and for an unknown id, still returns a sized SVG',/width="\d+" height="\d+"/.test(A.spiritSVG('CAT',2))&&A.spiritSVG('NOPE',2).indexOf('<svg')===0);
+  return out; }
+window.artTest={perfAll:perfAll,groveCheck:groveCheck,walkCheck:walkCheck,newChecks:newChecks,timeScene:timeScene,S:S,apply:apply};
+window.addEventListener('hashchange',function(){ readHash(); apply(); });
+readHash(); apply();
+})();
+</script>
+</body></html>

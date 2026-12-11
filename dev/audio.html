@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftlight audio test</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; background: #14201c; color: #e8efe2; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #9fc3a3; margin: 18px 0 6px; }
+  p { margin: 4px 0 8px; color: #b9c9b6; max-width: 78ch; }
+  button { font: inherit; background: #26463a; color: #f1f6e8; border: 1px solid #3f6b58; border-radius: 4px; padding: 6px 10px; margin: 2px; cursor: pointer; }
+  button:hover { background: #2f5747; }
+  button.on { background: #e2b64a; color: #20180a; border-color: #e2b64a; }
+  label { display: inline-block; margin: 2px 14px 2px 0; }
+  input[type=range] { vertical-align: middle; width: 150px; }
+  input[type=number] { width: 52px; font: inherit; background: #0f1815; color: inherit; border: 1px solid #3f6b58; border-radius: 4px; padding: 3px; }
+  #status { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: #0f1815; padding: 8px; border-radius: 4px; white-space: pre-wrap; }
+  #meter { height: 8px; background: #0f1815; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  #meter i { display: block; height: 100%; width: 0; background: #7bd08a; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; font-family: ui-monospace, Menlo, monospace; font-size: 12px; margin: 6px 0 14px; }
+  th, td { border: 1px solid #2c4a3e; padding: 3px 8px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td.l { text-align: left; white-space: normal; }
+  .bad { color: #ff9a8a; font-weight: 600; }
+  .good { color: #8fe09b; }
+  .dim { color: #8fa391; }
+  #verdict { font-size: 15px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>Driftlight audio test</h1>
+<p>Click any button to start the sound. Everything here is made by code in js/audio.js: sine, triangle and one
+band-limited soft wave, a generated reverb and a tempo-synced delay. No samples.</p>
+
+<div id="status">not started</div>
+<div id="meter"><i></i></div>
+
+<h2>Music</h2>
+<div id="tracks"></div>
+<div>
+  <label>Intensity <input id="inten" type="range" min="0" max="1" step="0.01" value="0"> <span id="intenV">0.00</span></label>
+  <label>Music <input id="vm" type="range" min="0" max="1" step="0.01" value="0.6"> <span id="vmV">0.60</span></label>
+  <label>Effects <input id="vs" type="range" min="0" max="1" step="0.01" value="0.8"> <span id="vsV">0.80</span></label>
+  <label><input id="mute" type="checkbox"> Mute</label>
+</div>
+
+<h2>Effects</h2>
+<div>
+  <label>Streak <input id="streak" type="number" min="0" max="20" value="0"></label>
+  <label><input id="auto" type="checkbox" checked> Streak goes up with each right</label>
+  <label>Multiplier <input id="mult" type="number" min="2" max="5" value="2"></label>
+  <label>Medal tier <input id="tier" type="number" min="0" max="3" value="0"></label>
+</div>
+<div id="sfx"></div>
+
+<h2>Measured numbers, before and after the rework</h2>
+<p>Each track was rendered offline for one whole loop at the default volume (music 0.6, effects 0.8) and measured:
+peak, RMS level, the share of spectral energy above 1, 2, 4 and 8 kHz, and the spectral centroid (weighted by
+amplitude, and by power). "Before" is the earlier chip-synth version, measured with the same code on
+2026-12-10; "after" is the recorded run of this version. These are measurements of the signal. Whether it sounds
+good is a judgement only a listener can make.</p>
+<div id="recorded" class="scroll"></div>
+
+<h2>Checks</h2>
+<p>Renders every track and effect offline and measures the result again, live, from the code as it is now. Nothing
+is played while this runs. It takes a little while.</p>
+<button id="run">Run checks</button>
+<div id="verdict"></div>
+<div id="out" class="scroll"></div>
+
+<script src="../js/audio.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = DL.audio, info = A._info();
+  function $(id) { return document.getElementById(id); }
+  function dB(x) { return x > 0 ? 20 * Math.log10(x) : -Infinity; }
+  function f1(x) { return isFinite(x) ? x.toFixed(1) : '-inf'; }
+  function pct(x) { var v = x * 100; return v >= 10 ? v.toFixed(1) : v >= 0.1 ? v.toFixed(2) : v >= 0.001 ? v.toFixed(4) : v.toExponential(1); }
+
+  /* ----- the earlier version, measured before the rework (one whole loop, default volume) -----
+     columns: peak, rms dB, share >= 1 kHz %, >= 2 kHz %, >= 4 kHz %, >= 8 kHz %, centroid by amplitude Hz, centroid by power Hz */
+  var BEFORE = /*BEFORE*/{"when":"2026-12-10","info":{"title":{"bpm":100,"bars":16,"seconds":38.4},"meadow":{"bpm":116,"bars":16,"seconds":33.1},"wood":{"bpm":104,"bars":32,"seconds":55.4},"chase":{"bpm":152,"bars":32,"seconds":50.5},"deep":{"bpm":160,"bars":32,"seconds":48},"daily":{"bpm":126,"bars":16,"seconds":30.5},"dawn":{"bpm":80,"bars":16,"seconds":48}},"tracks":{"title@0":[0.181,-25.4,5.84,1.98,0.285,0.00464,1210,279,0.041],"title@1":[0.365,-24.8,6.44,2.12,0.409,0.115,2797,325,0.169],"meadow@0":[0.218,-24.8,6.12,2.14,0.31,0.00495,1229,306,0.0568],"meadow@1":[0.363,-24,6.61,2.38,0.453,0.105,2652,337,0.182],"wood@0":[0.23,-24.8,15,0.509,0.0569,0.00741,1065,444,0.0192],"wood@1":[0.288,-24.4,15.7,1.26,0.201,0.0689,2435,467,0.101],"chase@0":[0.319,-24.2,5.18,1.75,0.311,0.0328,2075,269,0.0807],"chase@1":[0.325,-23.8,6.55,2.29,0.487,0.127,2770,325,0.207],"deep@0":[0.29,-24.2,5.01,3.04,0.633,0.0738,2713,253,0.12],"deep@1":[0.319,-24,6.15,3.58,0.822,0.164,3158,301,0.247],"daily@0":[0.213,-25.3,1.36,0.455,0.136,0.091,2802,196,0.106],"daily@1":[0.376,-24.7,2.99,1.1,0.247,0.119,2998,230,0.158],"dawn@0":[0.194,-26,13.7,0.517,0.0569,0.00775,1044,453,0.0186],"dawn@1":[0.257,-25.7,14.8,1.19,0.131,0.0484,2203,489,0.0706]},"sfx":{"ui":[0.237,-35.6,100,43.2,13.3,4.99,4922,2846,7.06],"start":[0.442,-25.3,28.1,10.4,2.06,0.508,2910,798,1.27],"right0":[0.491,-30,8.15,3.62,0.941,0.174,2017,567,0.371],"right4":[0.417,-30.7,19.5,5.43,2.23,0.408,2652,775,0.9],"right8":[0.425,-30.8,39.5,16.9,4.1,0.927,3424,1225,2.36],"right12":[0.366,-31.7,46.7,21.3,6.11,2.01,4009,1741,3.76],"wrong":[0.408,-26.8,0.27,0.0491,0.00679,0.000591,701,255,0.00214],"early":[0.259,-35.2,14.4,6.4,1.44,0.259,2221,788,0.533],"timeout":[0.324,-27.4,1.67,0.405,0.259,0.189,3688,462,0.222],"flameOut":[0.332,-26.6,3.66,1.89,0.302,0.0153,1693,357,0.0576],"flameBack":[0.436,-28.1,38.2,15.8,2.88,0.688,3569,1104,1.78],"caught":[0.491,-21.9,1.1,0.0404,0.001,2.34e-05,580,144,0.000114],"multUp2":[0.399,-28.1,25.1,6.96,2.63,0.564,2925,947,1.12],"multUp3":[0.385,-28.2,25.9,7.87,3.61,0.821,3131,1085,1.52],"multUp4":[0.384,-27.6,47,18,4.48,1.29,3559,1390,2.71],"multUp5":[0.406,-27.8,56.4,22.5,4.9,1.47,3724,1594,3.59],"fever":[0.36,-23.7,35.8,10.1,4.12,1.26,5866,1173,2.21],"threat":[0.428,-29.2,0.00861,0.000631,8.14e-05,8.56e-06,231,82,2.26e-05],"mission":[0.471,-28.9,45.9,17.9,3.6,1.08,3518,1406,3.03],"rankUp":[0.583,-19.3,7.18,2.69,0.919,0.176,2150,388,0.368],"unlock":[0.463,-21.3,6.65,2.61,0.818,0.14,2317,327,0.387],"medal0":[0.366,-26.5,16.1,6.91,1.23,0.203,1967,773,0.451],"medal1":[0.561,-22.2,19.7,4.27,1,0.173,2097,645,0.374],"medal2":[0.484,-20.5,8.3,1.97,0.716,0.161,1954,435,0.343],"medal3":[0.67,-18.2,17.5,7.59,1.42,0.404,3810,592,0.875],"newBest":[0.431,-25.6,39.2,13.5,3.68,1.04,3653,1341,2.77],"dawn":[0.49,-20.7,2.64,1.08,0.299,0.076,1430,466,0.137],"codex":[0.352,-25.6,9.01,5.93,3.2,0.333,3229,856,1.34]},"sfxLoud":{"ui":-20,"start":-16.4,"right0":-17.6,"right4":-18.2,"right8":-18.7,"right12":-19.3,"wrong":-16.4,"early":-20.6,"timeout":-18.4,"flameOut":-18.1,"flameBack":-17.4,"caught":-12.8,"multUp2":-17.3,"multUp3":-17.4,"multUp4":-17.3,"multUp5":-17.4,"fever":-16.7,"threat":-14.6,"mission":-17.6,"rankUp":-13.2,"unlock":-14.5,"medal0":-17.1,"medal1":-15.2,"medal2":-13.7,"medal3":-13.7,"newBest":-16.5,"dawn":-16.4,"codex":-17.9}}/*END*/;
+  /* ----- this version, recorded from the checks below ----- */
+  var AFTER = /*AFTER*/{"when":"2026-12-10","tracks":{"title@0":[0.206,-27.9,3.13,0.193,0.00502,3.11e-06,711,363,9.77e-05],"title@1":[0.233,-27.9,3.1,0.328,0.0342,2.51e-05,836,358,0.000874],"meadow@0":[0.234,-28.4,1.5,0.281,0.00653,1.62e-06,697,332,7.79e-05],"meadow@1":[0.249,-28.2,1.6,0.495,0.0565,2.45e-05,865,332,0.00113],"wood@0":[0.198,-27.8,4.39,0.287,0.00726,3.82e-06,772,370,0.000131],"wood@1":[0.259,-27.7,4.4,0.475,0.0484,2.4e-05,916,370,0.001],"chase@0":[0.264,-27.5,1.53,0.107,0.00241,1.12e-07,609,324,1.69e-05],"chase@1":[0.271,-27.1,2.36,0.373,0.0443,1.02e-05,842,348,0.000559],"deep@0":[0.262,-28.4,2.93,0.125,0.00293,1.88e-07,629,340,2.34e-05],"deep@1":[0.279,-27.9,2.87,0.487,0.0498,1.09e-05,866,357,0.000597],"daily@0":[0.22,-28.5,1.39,0.283,0.00879,1.52e-06,709,339,9.1e-05],"daily@1":[0.292,-28.3,1.47,0.472,0.0527,2.05e-05,850,333,0.00101],"dawn@0":[0.195,-28.2,3.73,0.253,0.00332,3e-06,694,359,8.46e-05],"dawn@1":[0.22,-28.2,3.58,0.307,0.0182,1.54e-05,777,352,0.000505]},"sfx":{"ui":[0.126,-36.3,0.55,0.549,1.99e-06,2.91e-09,1007,797,4.63e-08],"start":[0.372,-25.6,18.5,0.42,9.26e-06,5.51e-08,771,513,6.8e-07],"right0":[0.377,-28.1,1.39,1.9e-05,2.85e-07,1.99e-09,517,427,2.19e-08],"right4":[0.323,-29.4,1.5,0.924,2.3e-06,1.5e-08,747,614,1.66e-07],"right8":[0.29,-28.1,60.3,1.64,1.03e-05,3.74e-08,1171,1007,4.64e-07],"right12":[0.269,-29,83.6,0.753,0.0612,7.41e-08,1589,1458,1.19e-06],"wrong":[0.221,-29.2,0.012,0.00128,8.54e-05,9.21e-07,263,215,1.07e-05],"early":[0.169,-33.6,0.595,0.594,2.22e-07,1.19e-09,690,532,1.37e-08],"timeout":[0.16,-28.8,0.213,0.0551,0.00888,0.000223,840,414,0.00158],"flameOut":[0.195,-29.5,0.799,0.125,0.006,3.6e-05,708,292,0.000514],"flameBack":[0.288,-28.3,51.4,1,0.0133,0.000269,1344,881,0.00226],"caught":[0.462,-23,0.0117,0.000247,1.26e-05,7.65e-08,247,121,1.04e-06],"multUp2":[0.301,-28.5,0.74,0.65,4.53e-06,2.29e-08,784,608,2.56e-07],"multUp3":[0.294,-28.6,0.63,0.551,7.81e-06,2.86e-08,869,684,3.33e-07],"multUp4":[0.365,-28.1,41.2,0.377,0.0544,2.61e-08,1060,898,3.49e-07],"multUp5":[0.346,-28,52.7,0.223,0.0608,3.05e-08,1150,994,4.72e-07],"fever":[0.393,-21.9,2.24,0.167,0.00687,3.28e-08,684,498,0.000214],"threat":[0.251,-33.5,0.0031,0.000298,2.15e-05,1.77e-07,153,69,2.03e-06],"mission":[0.301,-29.4,57.1,0.29,0.0321,1.06e-08,1145,1014,1.81e-07],"rankUp":[0.444,-21.1,2.74,0.0618,0.000245,6.24e-07,623,409,3.82e-06],"unlock":[0.442,-22.3,14.6,0.18,0.0093,1.15e-07,732,444,1.42e-06],"medal0":[0.268,-30.5,1.88,6.16e-06,1.46e-07,1.19e-09,469,364,1.23e-08],"medal1":[0.365,-27.2,0.991,1.21e-05,1.79e-07,1.49e-09,508,405,1.43e-08],"medal2":[0.331,-22.3,0.456,0.0553,1.28e-05,8.68e-08,431,232,1.02e-06],"medal3":[0.447,-20.5,9.84,0.195,0.000364,8.82e-08,677,336,1.06e-06],"newBest":[0.286,-27.8,46.5,0.535,0.0336,4.77e-08,1207,1044,6.22e-07],"dawn":[0.262,-23.9,3.15,0.305,0.0147,3.5e-05,693,334,0.00139],"codex":[0.343,-25.2,1.99,0.158,2.62e-08,2.12e-10,717,669,2.11e-09]},"sfxLoud":{"ui":-23.1,"start":-16.8,"right0":-17.6,"right4":-18.4,"right8":-19.1,"right12":-19.8,"wrong":-20.2,"early":-21,"timeout":-19.9,"flameOut":-20.3,"flameBack":-18.2,"caught":-14.8,"multUp2":-18.2,"multUp3":-18.4,"multUp4":-18,"multUp5":-18.1,"fever":-16.7,"threat":-19.6,"mission":-18.7,"rankUp":-15.3,"unlock":-16.2,"medal0":-19.5,"medal1":-17.5,"medal2":-15.8,"medal3":-15.1,"newBest":-19.6,"dawn":-19.5,"codex":-18.2},"osc":{"title@0":23,"title@1":24,"meadow@0":22,"meadow@1":23,"wood@0":24,"wood@1":25,"chase@0":25,"chase@1":32,"deep@0":24,"deep@1":31,"daily@0":25,"daily@1":26,"dawn@0":17,"dawn@1":19},"loop":{"title@0":[0.3,1.9],"title@1":[0.16,4.1],"meadow@0":[0.26,1.5],"meadow@1":[0.43,3.7],"wood@0":[0.45,1.9],"wood@1":[0.43,6.4],"chase@0":[0.28,8.7],"chase@1":[0.48,8.6],"deep@0":[0.37,8.1],"deep@1":[0.47,7.4],"daily@0":[0.19,1.6],"daily@1":[0.18,4.5],"dawn@0":[0.52,9],"dawn@1":[0.4,10.7]}}/*END*/;
+
+  /* ----- controls ----- */
+  var current = null;
+  function mark() {
+    Array.prototype.forEach.call($('tracks').children, function (b) { b.className = b.dataset.t === String(current) ? 'on' : ''; });
+  }
+  Object.keys(info.tracks).concat([null]).forEach(function (t) {
+    var b = document.createElement('button');
+    b.textContent = t || 'stop';
+    b.dataset.t = String(t);
+    b.addEventListener('click', function () { A.unlock(); A.music(t); current = t; mark(); });
+    $('tracks').appendChild(b);
+  });
+  info.sfx.forEach(function (s) {
+    var b = document.createElement('button');
+    b.textContent = s;
+    b.addEventListener('click', function () {
+      A.unlock();
+      var o = {};
+      if (s === 'right') { o.streak = +$('streak').value || 0; if ($('auto').checked) $('streak').value = Math.min(20, o.streak + 1); }
+      if (s === 'wrong' && $('auto').checked) $('streak').value = 0;
+      if (s === 'multUp') o.m = +$('mult').value || 2;
+      if (s === 'medal') o.tier = +$('tier').value || 0;
+      A.sfx(s, o);
+    });
+    $('sfx').appendChild(b);
+  });
+  $('inten').addEventListener('input', function () { $('intenV').textContent = (+this.value).toFixed(2); A.intensity(+this.value); });
+  $('vm').addEventListener('input', function () { $('vmV').textContent = (+this.value).toFixed(2); A.volume({ music: +this.value }); });
+  $('vs').addEventListener('input', function () { $('vsV').textContent = (+this.value).toFixed(2); A.volume({ sfx: +this.value }); });
+  $('mute').addEventListener('change', function () { A.mute(this.checked); });
+  setInterval(function () {
+    var s = A._state();
+    $('status').textContent = 'context ' + s.ctx + '   track ' + (s.track || 'none') + '   bar ' + s.bar +
+      '   intensity ' + s.intensity.toFixed(2) + '   peak ' + s.peak.toFixed(3) + '   rms ' + s.rms.toFixed(3) +
+      (s.muted ? '   muted' : '') + (s.hidden ? '   hidden' : '');
+    $('meter').firstChild.style.width = Math.min(100, s.peak * 100) + '%';
+  }, 200);
+
+  /* ----- measurement ----- */
+  function fft(re, im) {
+    var n = re.length, i, j = 0, k, t;
+    for (i = 1; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < h; k++) {
+          var a = i + k, b = a + h;
+          var vr = re[b] * cr - im[b] * ci, vi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - vr; im[b] = im[a] - vi; re[a] += vr; im[a] += vi;
+          var ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+        }
+      }
+    }
+  }
+  // Long-term average power spectrum (Hann window, 4096 points, half overlap) of the given channels
+  // between two sample positions. Shares are of total energy from 11 Hz up; the centroid is given
+  // weighted by amplitude (the usual definition) and by power.
+  function analyze(chs, sr, from, to) {
+    var N = 4096, hop = 2048, P = new Float64Array(N / 2 + 1), win = new Float64Array(N), i, k;
+    for (i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    var re = new Float64Array(N), im = new Float64Array(N), peak = 0, sum = 0, cnt = 0;
+    chs.forEach(function (d) {
+      if (!d) return;
+      var a0 = Math.max(0, from | 0), b0 = Math.min(d.length, to == null ? d.length : to | 0);
+      for (i = a0; i < b0; i++) { var a = d[i] < 0 ? -d[i] : d[i]; if (a > peak) peak = a; sum += d[i] * d[i]; cnt++; }
+      for (var s = a0; s + N <= b0; s += hop) {
+        for (i = 0; i < N; i++) { re[i] = d[s + i] * win[i]; im[i] = 0; }
+        fft(re, im);
+        for (k = 0; k <= N / 2; k++) P[k] += re[k] * re[k] + im[k] * im[k];
+      }
+    });
+    var tot = 0, e1 = 0, e2 = 0, e4 = 0, e6 = 0, e8 = 0, fp = 0, am = 0, fa = 0;
+    for (k = 1; k <= N / 2; k++) {
+      var f = k * sr / N, p = P[k], m = Math.sqrt(p);
+      tot += p; fp += f * p; am += m; fa += f * m;
+      if (f >= 1000) e1 += p;
+      if (f >= 2000) e2 += p;
+      if (f >= 4000) e4 += p;
+      if (f >= 6000) e6 += p;
+      if (f >= 8000) e8 += p;
+    }
+    tot = tot || 1; am = am || 1;
+    return { peak: peak, rms: Math.sqrt(sum / Math.max(1, cnt)), hf1: e1 / tot, hf2: e2 / tot, hf4: e4 / tot, hf6: e6 / tot, hf8: e8 / tot,
+      centroid: fa / am, centroidPower: fp / tot };
+  }
+  function row8(a) {       // the stored form: peak, rms dB, >=1k %, >=2k %, >=4k %, >=8k %, centroid, centroid by power, >=6k %
+    return [+a.peak.toFixed(3), +dB(a.rms).toFixed(1), +(a.hf1 * 100).toPrecision(3), +(a.hf2 * 100).toPrecision(3), +(a.hf4 * 100).toPrecision(3),
+      +(a.hf8 * 100).toPrecision(3), Math.round(a.centroid), Math.round(a.centroidPower), +(a.hf6 * 100).toPrecision(3)];
+  }
+  // Pitch of a short stretch from its zero crossings (good enough to see a pitch go up).
+  function zcPitch(data, sr, t0, t1) {
+    var a = Math.floor(t0 * sr), b = Math.min(data.length - 1, Math.floor(t1 * sr)), n = 0;
+    for (var i = a + 1; i <= b; i++) if (data[i - 1] <= 0 && data[i] > 0) n++;
+    return n / (t1 - t0);
+  }
+  function table(title, head, rows, note) {
+    var h = '<h2>' + title + '</h2>' + (note ? '<p>' + note + '</p>' : '') + '<table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>';
+    rows.forEach(function (r) { h += '<tr>' + r.map(function (x) { return String(x).indexOf('<td') === 0 ? x : '<td>' + x + '</td>'; }).join('') + '</tr>'; });
+    return h + '</table>';
+  }
+  function num(v, kind) { return v == null ? '-' : kind === 'pct' ? (v >= 10 ? v.toFixed(1) : String(+v.toPrecision(3))) : String(v); }
+  function change(b, a) { return b > 0 && a != null ? (a / b < 0.1 ? '1/' + Math.round(b / a) : 'x' + (a / b).toFixed(2)) : '-'; }
+
+  // The before and after table for music. Used for the recorded numbers and again for the live run.
+  function compareTable(title, after, note) {
+    var rows = [];
+    Object.keys(info.tracks).forEach(function (nm) {
+      [0, 1].forEach(function (x) {
+        var k = nm + '@' + x, b = BEFORE && BEFORE.tracks[k], a = after && after[k];
+        if (b) rows.push([nm + ' i=' + x + ' before', b[0], b[1], num(b[2], 'pct'), num(b[3], 'pct'), num(b[4], 'pct'), num(b[5], 'pct'), b[6], b[7], '', '', '']);
+        if (a) rows.push([nm + ' i=' + x + ' <b>after</b>', a[0], a[1], num(a[2], 'pct'), num(a[3], 'pct'), num(a[4], 'pct'), num(a[5], 'pct'), a[6], a[7],
+          b ? change(b[4], a[4]) : '-', b ? change(b[5], a[5]) : '-', b ? change(b[6], a[6]) : '-']);
+      });
+    });
+    return table(title, ['track', 'peak', 'rms dB', '>=1 kHz %', '>=2 kHz %', '>=4 kHz %', '>=8 kHz %', 'centroid Hz', 'centroid (power) Hz',
+      '>=4 kHz vs before', '>=8 kHz vs before', 'centroid vs before'], rows, note);
+  }
+  function sfxCompareTable(title, after, loud) {
+    var rows = [];
+    Object.keys((BEFORE && BEFORE.sfx) || after || {}).forEach(function (k) {
+      var b = BEFORE && BEFORE.sfx[k], a = after && after[k], bl = BEFORE && BEFORE.sfxLoud && BEFORE.sfxLoud[k], al = loud && loud[k];
+      rows.push([k, b ? b[0] : '-', a ? a[0] : '-', bl != null ? bl : '-', al != null ? al : '-', b ? num(b[3], 'pct') : '-', a ? num(a[3], 'pct') : '-', b ? num(b[4], 'pct') : '-', a ? num(a[4], 'pct') : '-',
+        b ? b[6] : '-', a ? a[6] : '-', b && a ? change(b[6], a[6]) : '-']);
+    });
+    return table(title, ['effect', 'peak before', 'peak after', 'loudest 0.05 s dB before', 'after', '>=2 kHz % before', 'after', '>=4 kHz % before', 'after', 'centroid Hz before', 'after', 'centroid vs before'], rows);
+  }
+  function showRecorded() {
+    var h = '';
+    if (BEFORE && BEFORE.info) {
+      h += table('Tempo and length', ['track', 'bpm before', 'bpm after', 'bars before', 'bars after', 'loop seconds before', 'loop seconds after'],
+        Object.keys(info.tracks).map(function (n) { var t = info.tracks[n], b = BEFORE.info[n] || {}; return [n, b.bpm, t.bpm, b.bars, t.bars, b.seconds, t.seconds.toFixed(1)]; }));
+    }
+    h += compareTable('Music, recorded', AFTER && AFTER.tracks, AFTER ? 'Recorded ' + AFTER.when + '.' : 'No recorded run yet. Use Run checks.');
+    if (AFTER && AFTER.loop) {
+      h += table('Loop point, recorded', ['track', 'step at the seam vs largest step elsewhere', 'level 50 ms after vs 50 ms before, dB'],
+        Object.keys(AFTER.loop).map(function (k) { var L = AFTER.loop[k]; return [k, L[0], L[1]]; }),
+        'The render runs through the end of the loop into the second pass. The largest sample-to-sample step within 25 ms of the seam is compared with the largest step anywhere else in the loop; a click would show as a value well over 1. The level may step up across the seam because a new bar starts there after a rest.');
+    }
+    if (AFTER && AFTER.sfx) h += sfxCompareTable('Effects, recorded', AFTER.sfx, AFTER.sfxLoud);
+    $('recorded').innerHTML = h;
+  }
+  showRecorded();
+
+  // Lets the page repaint between renders. A message channel is used because timers are slowed in a hidden tab.
+  function yieldNow() {
+    return new Promise(function (r) {
+      try { var mc = new MessageChannel(); mc.port1.onmessage = function () { r(); }; mc.port2.postMessage(0); } catch (e) { setTimeout(r, 0); }
+    });
+  }
+
+  async function runChecks(quiet, progress) {
+    var R = { ok: true, problems: [], data: [], tracks: {}, rows: {}, sfx: {}, sfxRows: {}, sfxLoud: {}, loop: {}, mix: {}, pitch: {} };
+    function bad(m) { R.ok = false; R.problems.push(m); }
+    function say(m) { if (progress) progress(m); }
+    var html = '', names = Object.keys(info.tracks), rows, i, nm, sr = 44100;
+
+    /* 1. note data, and which part plays where */
+    R.data = A._check();
+    R.data.forEach(function (e) { bad('data: ' + e); });
+    rows = names.map(function (n) {
+      var t = info.tracks[n], base = t.parts.filter(function (p) { return !p.at; }).length;
+      return [n, t.key, t.bpm, t.meter, t.bars, t.seconds.toFixed(1), t.form, base, t.parts.length, t.notes];
+    });
+    html += table('Tracks', ['track', 'key', 'bpm', 'meter', 'bars', 'seconds', 'form', 'parts at intensity 0', 'parts in all', 'notes'], rows);
+    rows = [];
+    names.forEach(function (n) {
+      info.tracks[n].parts.forEach(function (p, j) {
+        rows.push([j ? '' : n, p.id, p.inst, p.at ? 'from ' + p.at : 'always', '<td class="l">' + p.secs + '</td>', p.notes]);
+      });
+    });
+    html += table('Parts', ['track', 'part', 'voice', 'intensity', 'plays in sections', 'notes per loop'], rows,
+      'A part that is not listed for a section is silent there; that is how the layers come and go.');
+
+    /* 2. each track, one whole loop and a little of the second pass, intensity 0 and 1 */
+    var levelRows = [], loopRows = [];
+    for (i = 0; i < names.length; i++) {
+      nm = names[i];
+      var T = info.tracks[nm], tb = 0.02 + T.seconds, per = {};
+      for (var x = 0; x <= 1; x++) {
+        say('rendering ' + nm + ' at intensity ' + x);
+        await yieldNow();
+        var r = await A._render(nm, tb + 4, { intensity: x, music: 0.6, sfx: 0.8, raw: true, env: 0.1, stat: true });
+        var chs = [r.data, r.data1], sb = Math.round(tb * sr);
+        var a = analyze(chs, sr, 0, sb), all = { peak: r.peak };
+        per[x] = a;
+        R.tracks[nm + '@' + x] = a; R.rows[nm + '@' + x] = row8(a);
+        if (a.rms < 0.003) bad(nm + '@' + x + ': silent');
+        if (all.peak >= 0.9) bad(nm + '@' + x + ': peak at or over 0.9');
+        var b = BEFORE && BEFORE.tracks[nm + '@' + x];
+        if (b) {
+          if (!(a.hf4 * 100 < b[4])) bad(nm + '@' + x + ': share above 4 kHz is not lower than before');
+          if (!(a.hf8 * 100 < b[5])) bad(nm + '@' + x + ': share above 8 kHz is not lower than before');
+          if (!(a.centroid < b[6])) bad(nm + '@' + x + ': centroid is not lower than before');
+          if (!(dB(a.rms) < b[1])) bad(nm + '@' + x + ': level is not lower than before');
+        }
+        if (a.hf6 > 0.001) bad(nm + '@' + x + ': more than 0.1% of the energy is above 6 kHz');
+
+        // the seam: steps near it against steps elsewhere, and the level either side
+        var edge = 0, body = 0, w = Math.round(0.025 * sr), c, j, before = 0, after = 0, w50 = Math.round(0.05 * sr);
+        for (c = 0; c < 2; c++) {
+          var d = chs[c];
+          for (j = Math.round(0.5 * sr); j < sb + w; j++) {
+            var st = Math.abs(d[j] - d[j - 1]);
+            if (j >= sb - w) { if (st > edge) edge = st; } else if (st > body) body = st;
+          }
+          for (j = sb - w50; j < sb; j++) before += d[j] * d[j];
+          for (j = sb; j < sb + w50; j++) after += d[j] * d[j];
+        }
+        var env = r.env, eb = [], ee = [], an = 0, as = 0;
+        env.forEach(function (v, q) {
+          var t0 = q * 0.1, t1 = t0 + 0.1;
+          if (t1 > tb - 1 && t0 < tb + 1) ee.push(v); else if (t0 >= 1 && t1 <= tb - 1) eb.push(v);
+          if (t0 >= tb && t1 <= tb + 3) { as += v * v; an++; }
+        });
+        var open = analyze(chs, sr, 0, Math.round(3.02 * sr));
+        var L = { stepRatio: edge / (body || 1e-9), seamDb: dB(Math.sqrt(after)) - dB(Math.sqrt(before)),
+          edgeMinDb: dB(Math.min.apply(null, ee)), bodyMinDb: dB(Math.min.apply(null, eb)), edgeMaxDb: dB(Math.max.apply(null, ee)), bodyMaxDb: dB(Math.max.apply(null, eb)),
+          restartDb: dB(Math.sqrt(as / an)) - dB(open.rms) };
+        R.loop[nm + '@' + x] = L;
+        if (L.stepRatio > 1) bad(nm + '@' + x + ': a step at the loop point larger than any elsewhere (a click)');
+        if (Math.max.apply(null, ee) > Math.max.apply(null, eb) * 1.25) bad(nm + '@' + x + ': a burst at the loop point');
+        if (Math.min.apply(null, ee) < Math.min.apply(null, eb) * 0.4) bad(nm + '@' + x + ': a gap at the loop point');
+        loopRows.push([nm + ' i=' + x, L.stepRatio.toFixed(2), f1(L.seamDb), f1(L.edgeMinDb), f1(L.bodyMinDb), f1(L.edgeMaxDb), f1(L.bodyMaxDb), f1(L.restartDb)]);
+        levelRows.push([nm + ' i=' + x, all.peak.toFixed(3), f1(dB(a.rms)), pct(a.hf1), pct(a.hf2), pct(a.hf4), pct(a.hf6), pct(a.hf8), Math.round(a.centroid), Math.round(a.centroidPower), r.maxOsc]);
+        R.osc = R.osc || {}; R.osc[nm + '@' + x] = r.maxOsc;
+        if (r.maxOsc > 40) bad(nm + '@' + x + ': more than 40 oscillators at once');
+        r = null; chs = null;
+      }
+      if (!(per[1].rms >= per[0].rms)) bad(nm + ': intensity 1 is quieter than intensity 0');
+      if (dB(per[1].rms) - dB(per[0].rms) > 4) bad(nm + ': intensity adds more than 4 dB');
+    }
+    html += compareTable('Music, before and after (live run)', R.rows);
+    html += table('Music, this version in full', ['track', 'peak (loop and restart)', 'rms dB', '>=1 kHz %', '>=2 kHz %', '>=4 kHz %', '>=6 kHz %', '>=8 kHz %', 'centroid Hz', 'centroid (power) Hz', 'most oscillators at once'], levelRows);
+    html += table('Loop point', ['track', 'step at the seam vs largest step elsewhere', 'level 50 ms after vs before, dB',
+      'quietest 0.1 s near the seam, dB', 'quietest elsewhere', 'loudest near the seam', 'loudest elsewhere', 'restart vs cold opening, dB'], loopRows,
+      'The render runs through the end of the loop into the second pass. A click would show in the first column as a value well over 1. The level may step up across the seam because a new bar starts there after a rest. The restart is a little fuller than a cold opening because the reverb and held notes carry over; that is the loop joining, not a fault.');
+    ['@0', '@1'].forEach(function (k) {
+      var v = names.map(function (n) { return dB(R.tracks[n + k].rms); }), spread = Math.max.apply(null, v) - Math.min.apply(null, v);
+      R['spread' + k] = spread;
+      if (spread > 6) bad('music level spread at intensity ' + k.slice(1) + ' is ' + spread.toFixed(1) + ' dB');
+    });
+    var musicMax = Math.max.apply(null, names.map(function (n) { return R.tracks[n + '@1'].rms; }));
+
+    /* 3. effects alone */
+    var list = [];
+    info.sfx.forEach(function (s) {
+      if (s === 'right') [0, 4, 8, 12].forEach(function (k) { list.push([s, { streak: k }, s + ' streak ' + k, s + k]); });
+      else if (s === 'multUp') [2, 3, 4, 5].forEach(function (k) { list.push([s, { m: k }, s + ' m ' + k, s + k]); });
+      else if (s === 'medal') [0, 1, 2, 3].forEach(function (k) { list.push([s, { tier: k }, s + ' tier ' + k, s + k]); });
+      else list.push([s, {}, s, s]);
+    });
+    rows = [];
+    say('rendering effects');
+    for (i = 0; i < list.length; i++) {
+      var e = list[i], rs = await A._render('sfx:' + e[0], 2.4, { o: e[1], music: 0.6, sfx: 0.8, env: 0.01, at: 0.05, raw: true });
+      var sa = analyze([rs.data, rs.data1], sr, 0, null);
+      var sq = rs.env.map(function (v) { return v * v; }), top = Math.max.apply(null, rs.env), lastOn = 0, loud = 0, firstOn = -1;
+      for (var j2 = 0; j2 < sq.length; j2++) {
+        if (rs.env[j2] > top * 0.05) lastOn = j2;
+        if (firstOn < 0 && rs.env[j2] > top * 0.5) firstOn = j2;
+        if (j2 >= 4) loud = Math.max(loud, Math.sqrt((sq[j2] + sq[j2 - 1] + sq[j2 - 2] + sq[j2 - 3] + sq[j2 - 4]) / 5));
+      }
+      var len = Math.max(0, (lastOn + 1) * 0.01 - 0.05), energy = rs.rms * rs.rms * 2.4;
+      R.sfx[e[2]] = { peak: rs.peak, rms: rs.rms, loud: loud, len: len, energy: energy, overMusicDb: dB(loud) - dB(musicMax), hf4: sa.hf4, centroid: sa.centroid };
+      R.sfxRows[e[3]] = row8(sa); R.sfxLoud[e[3]] = +dB(loud).toFixed(1);
+      if (rs.rms < 0.001 || rs.peak < 0.05) bad(e[2] + ': silent');
+      if (rs.peak >= 0.9) bad(e[2] + ': peak at or over 0.9');
+      if (loud < musicMax * 1.41) bad(e[2] + ': not clearly over the music');
+      if (sa.hf6 > 0.005) bad(e[2] + ': more than 0.5% of the energy is above 6 kHz');
+      var bs = BEFORE && BEFORE.sfx[e[3]];
+      if (bs && bs[6] > 900 && !(sa.centroid < bs[6])) bad(e[2] + ': centroid is not lower than before');
+      rows.push([e[2], rs.peak.toFixed(3), f1(dB(rs.rms)), f1(dB(loud)), f1(dB(loud) - dB(musicMax)), len.toFixed(2), pct(sa.hf2), pct(sa.hf4), pct(sa.hf6), Math.round(sa.centroid)]);
+    }
+    html += table('Effects alone at default volume', ['effect', 'peak', 'rms dB (2.4 s)', 'loudest 0.05 s dB', 'over loudest music rms dB', 'length s', '>=2 kHz %', '>=4 kHz %', '>=6 kHz %', 'centroid Hz'], rows);
+    html += sfxCompareTable('Effects, before and after (live run)', R.sfxRows, R.sfxLoud);
+
+    /* 4. do the pitched effects climb */
+    var seq = [], mseq = [];
+    for (i = 0; i <= 13; i++) {
+      var rr = await A._render('sfx:right', 0.4, { o: { streak: i }, raw: true, at: 0.05 });
+      seq.push(Math.round(zcPitch(rr.data, sr, 0.07, 0.125)));
+    }
+    for (i = 2; i <= 5; i++) {
+      var rm = await A._render('sfx:multUp', 0.4, { o: { m: i }, raw: true, at: 0.05 });
+      mseq.push(Math.round(zcPitch(rm.data, sr, 0.065, 0.105)));
+    }
+    R.pitch = { right: seq, multUp: mseq };
+    for (i = 1; i <= 12; i++) if (!(seq[i] > seq[i - 1])) bad('right: pitch does not climb at streak ' + i);
+    if (Math.abs(seq[13] - seq[12]) > seq[12] * 0.03) bad('right: streak is not capped at 12');
+    for (i = 1; i < mseq.length; i++) if (!(mseq[i] > mseq[i - 1])) bad('multUp: pitch does not rise at m ' + (i + 2));
+    var med = [0, 1, 2, 3].map(function (k) { return R.sfx['medal tier ' + k]; });
+    for (i = 1; i < 4; i++) if (!(med[i].energy > med[i - 1].energy && med[i].len > med[i - 1].len)) bad('medal: tier ' + i + ' is not grander than tier ' + (i - 1));
+    html += table('Pitch of the first note, Hz', ['effect', 'values'],
+      [['right, streak 0 to 13', '<td class="l">' + seq.join(' ') + '</td>'], ['multUp, m 2 to 5', '<td class="l">' + mseq.join(' ') + '</td>']]);
+
+    /* 5. effects over the busiest music, default and full volume */
+    rows = [];
+    say('rendering effects over music');
+    var mixes = [['medal', { tier: 3 }, 'chase'], ['caught', {}, 'deep'], ['rankUp', {}, 'chase'], ['right', { streak: 12 }, 'deep'], ['threat', {}, 'chase'], ['wrong', {}, 'meadow'], ['fever', {}, 'deep']];
+    for (i = 0; i < mixes.length; i++) {
+      var mx = mixes[i], st0 = 16 * 8 * 1;      // start in the second section, where the tune is playing
+      var ra = await A._render('sfx:' + mx[0], 4, { o: mx[1], under: mx[2], intensity: 1, music: 0.6, sfx: 0.8, at: 1.5, startStep: st0 });
+      var rb = await A._render('sfx:' + mx[0], 4, { o: mx[1], under: mx[2], intensity: 1, music: 1, sfx: 1, at: 1.5, startStep: st0 });
+      R.mix[mx[0] + ' over ' + mx[2]] = { peakDefault: ra.peak, peakFull: rb.peak };
+      if (ra.peak >= 0.9 || rb.peak >= 0.9) bad(mx[0] + ' over ' + mx[2] + ': peak at or over 0.9');
+      rows.push([mx[0] + ' over ' + mx[2], ra.peak.toFixed(3), rb.peak.toFixed(3)]);
+    }
+    html += table('Effect over music at intensity 1', ['mix', 'peak, default volume', 'peak, full volume'], rows);
+
+    R.record = { when: new Date().toISOString().slice(0, 10), tracks: R.rows, sfx: R.sfxRows, sfxLoud: R.sfxLoud, osc: R.osc, loop: {} };
+    Object.keys(R.loop).forEach(function (k) { R.record.loop[k] = [+R.loop[k].stepRatio.toFixed(2), +R.loop[k].seamDb.toFixed(1)]; });
+    if (!quiet) {
+      $('verdict').innerHTML = R.ok ? '<span class="good">All checks passed.</span>' :
+        '<span class="bad">' + R.problems.length + ' problem(s):</span><br>' + R.problems.map(function (p) { return '<span class="bad">' + p + '</span>'; }).join('<br>');
+      $('out').innerHTML = html;
+    }
+    return R;
+  }
+  window.runChecks = runChecks;
+  window.dlAnalyze = analyze;
+  window.dlRow8 = row8;
+  $('run').addEventListener('click', function () {
+    $('verdict').textContent = 'Running...';
+    runChecks(false, function (m) { $('verdict').textContent = 'Running: ' + m; })
+      .catch(function (e) { $('verdict').innerHTML = '<span class="bad">Failed: ' + e.message + '</span>'; });
+  });
+})();
+</script>
+</body>
+</html>

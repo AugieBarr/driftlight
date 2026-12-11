@@ -1,0 +1,9 @@
+# private working notes: not part of the project
+research/
+post/
+.claude/
+
+# local noise
+.DS_Store
+__pycache__/
+*.pyc
