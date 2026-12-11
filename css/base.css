@@ -203,6 +203,7 @@ h3{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margi
 #screen.menu .hud,#screen.menu .controls{visibility:hidden}
 /* the opening and the dawn are watched, not played: the score bar and the answer buttons step aside */
 #screen.cine .hud,#screen.cine .controls{visibility:hidden}
+#screen.stim #toasts{visibility:hidden}
 #screen:not(.menu) #toasts{top:var(--hudh,56px)}
 @media (max-width:560px){
   .hud{padding:5px 10px 6px}

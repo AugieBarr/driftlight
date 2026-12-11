@@ -509,7 +509,10 @@ function hideCard(){ $('#card').hidden = true; cardGo = null; }
 /* ---------- loop ---------- */
 let last = 0;
 let hzN = 0, hzSum = 0;
-function frame(ms){ const now = ms / 1000; const raw = now - last || .016; const dt = Math.min(.05, raw); last = now; G.rawDt = raw; if(raw > .002 && raw < .1 && hzN < 600){ hzN++; hzSum += raw; } update(dt, ms); draw(now); requestAnimationFrame(frame); }
+function frame(ms){ const now = ms / 1000; const raw = now - last || .016; const dt = Math.min(.05, raw); last = now; G.rawDt = raw; if(raw > .002 && raw < .1 && hzN < 600){ hzN++; hzSum += raw; } update(dt, ms);
+  /* Mission and rank banners stay up for 2.6 s and sit just under the score bar, over the top of the hollow. They are hidden for as long as a swarm is showing, so nothing covers it. */
+  const stimOn = G.mode === 'play' && G.phase === 'stim' && !G.paused; if(stimOn !== G.stimCls){ G.stimCls = stimOn; $('#screen').classList.toggle('stim', stimOn); }
+  draw(now); requestAnimationFrame(frame); }
 function update(dt, ms){
   if(G.shake > 0) G.shake = Math.max(0, G.shake - dt);
   if(G.flash > 0) G.flash = Math.max(0, G.flash - dt);

@@ -92,6 +92,7 @@ missed day, countdown offers, random loot, fake near-misses, guilt copy, fake ot
 - `beginIntro(after)` in `js/game.js` plays a 3.9 second scene in the meadow: the walker strolls in, a dragon crosses the sky, the walker jumps with a mark over its head, then runs up the path to the fork and the picture fades. It runs once, before a player's first Long Walk from this version on (`settings.seen.intro`), and again from How to Play (`DL.game.intro()`). Any key or tap skips it; with reduced motion it is not shown.
 - It plays before the first stage begins. No fork is on screen, nothing in it is timed, and nothing is recorded.
 - Eight right in a row brings the dragon across low, once a run (`G.glimpse`, one second). It starts as the answer lands; the next swarm cannot appear for at least 1.04 s, so it is never on screen during a fork.
+- `#screen.stim` is set for as long as a swarm is showing and hides the mission and rank banners (`#toasts`), which last 2.6 s and would otherwise sit over the top of the hollow into the next fork. The longer pop banners last 1 s, under the shortest gap between forks (1.04 s).
 - `#screen.cine` hides the score bar and answer buttons during the opening and the dawn, so the sky is clear for the dragon.
 
 Script order in `index.html`: core, model, trace, maker, art, audio, science, meta, game, page.
