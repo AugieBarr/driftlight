@@ -803,7 +803,7 @@ function hubHTML(){
   let rows = m.missions.map(a => missionRow(a)).join('');
   if(!rows) rows = '<li class="m-mis m-mis-none"><span class="m-mis-t">Every mission is done. The valley is yours.</span></li>';
   else if(m.missions.some(x => !x)) rows += '<li class="m-mis m-mis-none"><span class="m-mis-t">Every other mission is done.</span></li>';
-  const race = raceHTML(), nav = [['how', 'HOW TO<span class="m-xs-hide"> PLAY</span>'], ['science', '<span class="m-wide">THE </span>SCIENCE'], ['codex', 'CODEX'], ['wardrobe', 'WARDROBE'], ['stats', 'STATS'], ['settings', 'SETTINGS'], ['data', '<span class="m-wide">YOUR </span>DATA']].filter(x => x[0] !== 'science' || (DL.science && DL.science.html))
+  const race = raceHTML(), nav = [['how', 'HOW TO<span class="m-xs-hide"> PLAY</span>'], ['science', '<span class="m-wide">THE </span>SCIENCE'], ['codex', 'CODEX'], ['wardrobe', 'WARDROBE'], ['stats', 'STATS'], ['settings', 'SETTINGS'], ['model', '<span class="m-wide">YOUR </span>MODEL'], ['data', '<span class="m-wide">YOUR </span>DATA']].filter(x => (x[0] !== 'science' || (DL.science && DL.science.html)) && (x[0] !== 'model' || (DL.science && DL.science.modelHTML)))
     .map(x => '<button type="button" class="btn small m-navb" data-act="open" data-panel="' + x[0] + '">' + x[1] + '</button>').join('');
   return '<div class="m-screen m-hub">' +
     '<div class="m-top"><div class="m-brand"><h1 class="m-logo">DRIFTLIGHT</h1></div>' + rankBlock(m) + '</div>' +
@@ -1177,7 +1177,8 @@ function dataHTML(){
   return sheet('Your dataset', status + where + recHTML() + counts + (forks != null ? milesHTML(forks) : '') + btns + runsHTML(list) + uses + format, 'm-sheet-data');
 }
 function scienceHTML(){ let body = ''; try{ body = DL.science && DL.science.html ? DL.science.html() : ''; }catch(e){ body = ''; } return sheet('The science', body || '<p>The explanation could not be loaded.</p>', 'm-sheet-sci'); }
-const PANELS = { how:howHTML, codex:codexHTML, wardrobe:wardrobeHTML, stats:statsHTML, settings:settingsHTML, data:dataHTML, science:scienceHTML };
+function modelHTML(){ let body = ''; try{ body = DL.science && DL.science.modelHTML ? DL.science.modelHTML() : ''; }catch(e){ body = ''; } return sheet('Your model', body || '<p>Your model could not be loaded.</p>', 'm-sheet-sci'); }
+const PANELS = { how:howHTML, codex:codexHTML, wardrobe:wardrobeHTML, stats:statsHTML, settings:settingsHTML, data:dataHTML, science:scienceHTML, model:modelHTML };
 
 function show(name){
   try{
@@ -1191,7 +1192,7 @@ function show(name){
       mount(summaryHTML(), 'summary'); fitSummary();
       if(last && last.makerNew.length && !last.makerToast){ last.makerToast = true; last.makerNew.forEach(md => toast("MAKER'S MEDAL", 'You passed the maker on ' + modeName(md) + '.', 'maker')); }
     }
-    else if(PANELS[name]){ mount(PANELS[name](), name); if(name === 'wardrobe') drawPreview(); if(name === 'science'){ try{ if(DL.science && DL.science.mounted) DL.science.mounted(elOverlay); }catch(e){} } }
+    else if(PANELS[name]){ mount(PANELS[name](), name); if(name === 'wardrobe') drawPreview(); if(name === 'science'){ try{ if(DL.science && DL.science.mounted) DL.science.mounted(elOverlay); }catch(e){} } if(name === 'model'){ try{ if(DL.science && DL.science.modelMounted) DL.science.modelMounted(elOverlay); }catch(e){} } }
     if(name === 'summary') requestFill();
   }catch(e){ try{ console.error('[driftlight] meta screen ' + name, e); }catch(_){} }
 }

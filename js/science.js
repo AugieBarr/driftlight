@@ -1,5 +1,5 @@
-/* Driftlight science panel: tabs of explanation shown from the menu, a small playable copy of the lab version
-   of the task, and Your Model, which draws the player's own fitted numbers. The words live in index.html (#science-src) so they can be edited as plain HTML.
+/* Driftlight science panel: tabs of explanation shown from the menu and a small playable copy of the lab version
+   of the task. Also the body of the menu's separate Your Model panel, which draws the player's own fitted numbers. The words live in index.html (#science-src) so they can be edited as plain HTML.
    The menu calls DL.science.html() for the sheet body and DL.science.mounted(root) once it is on screen.
    Nothing here records anything. */
 (function(DL){
@@ -115,9 +115,8 @@ function showTab(id){
   sci.querySelectorAll('.sci-pane').forEach(p => { p.hidden = p.getAttribute('data-pane') !== id; });
   const body = root.querySelector('.m-sheet-b'); if(body) body.scrollTop = 0;
   if(id === 'task') lab.attach(sci.querySelector('[data-pane="task"] [data-lab]'));
-  if(id === 'yours') paintYours();
 }
-function mounted(r){ root = r; fill(r); paintYours(); if(current === 'task') lab.attach(r.querySelector('[data-pane="task"] [data-lab]')); }
+function mounted(r){ root = r; fill(r); if(current === 'task') lab.attach(r.querySelector('[data-pane="task"] [data-lab]')); }
 
 /* ---------- the lab version: a plain random-dot display, ten trials, nothing kept ---------- */
 const lab = (function(){
@@ -232,7 +231,10 @@ function yoursHTML(){
     '<button type="button" class="ym-c ym-again" data-ym-c="again">DRAW AGAIN</button></div>' +
     '<div class="ym-figs">' + fig('THE QUIET WOOD', f.A1, 0) + fig('THE CHASE', f.A2, 1) + '</div>';
 }
-function paintYours(){ if(!root) return; const el = root.querySelector('[data-yours]'); if(!el) return; try{ el.innerHTML = yoursHTML(); }catch(e){ el.textContent = 'Your model could not be drawn.'; } }
+let yroot = null;
+function modelHTML(){ const src = document.getElementById('model-src'); return src ? '<div class="sci">' + src.innerHTML + '</div>' : ''; }
+function modelMounted(r){ yroot = r; paintYours(); }
+function paintYours(){ if(!yroot) return; const el = yroot.querySelector('[data-yours]'); if(!el) return; try{ el.innerHTML = yoursHTML(); }catch(e){ el.textContent = 'Your model could not be drawn.'; } }
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target.closest('[data-sci-tab],[data-lab-act],[data-sci-act],[data-ym-c],[data-panel="science"]') : null; if(!t) return;
   if(t.hasAttribute('data-ym-c')){ const v = t.getAttribute('data-ym-c'); if(v !== 'again') yours.c = +v; paintYours(); return; }
@@ -244,5 +246,5 @@ document.addEventListener('click', e => {
 /* while a lab trial is up, its answer keys belong to it and not to the game underneath */
 window.addEventListener('keydown', e => { if(lab.key(e)){ e.preventDefault(); e.stopPropagation(); } }, true);
 
-DL.science = { html, mounted, tab(id){ want = id; }, lab };
+DL.science = { html, mounted, modelHTML, modelMounted, tab(id){ want = id; }, lab };
 })(window.DL = window.DL || {});
