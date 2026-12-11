@@ -10,16 +10,16 @@ let want = null, current = 'why', root = null;
 /* History and uses are data, so each line carries its own source and the list can be checked in one place. */
 const HISTORY = [
   ['1945', 'Abraham Wald publishes the sequential test: keep sampling evidence until it favours one answer strongly enough, then stop.'],
-  ['1960', 'Mervyn Stone applies the sequential test to how long people take to choose between two responses.'],
+  ['1960', 'Mervyn Stone proposes the sequential test as a model of how long people take to choose between two responses.'],
   ['1978', 'Roger Ratcliff sets out the diffusion model in psychology, at first as a theory of how memories are retrieved.'],
-  ['1988 to 1992', 'William Newsome and colleagues use moving dots of adjustable strength to tie monkeys\' judgments of motion to single neurons in the visual cortex.'],
-  ['2002', 'Jamie Roitman and Michael Shadlen record neurons in the parietal cortex whose firing climbs during the decision, faster for stronger motion.'],
+  ['1988 to 1992', 'William Newsome and colleagues use moving dots of adjustable strength to tie monkeys\' judgments of motion to one area of the visual cortex: damage there impaired the judgments (1988), and single neurons there were about as sensitive as the animal (1992).'],
+  ['2002', 'Jamie Roitman and Michael Shadlen record neurons in the parietal cortex whose firing climbs during the decision when the choice is the one the neuron favours, and climbs faster for stronger motion.'],
   ['2005', 'John Palmer, Alexander Huk and Michael Shadlen show in people that a diffusion model whose rate of evidence is proportional to motion strength explains both accuracy and speed. This is the model Driftlight fits.']
 ];
 const USES = [
-  ['Speed against accuracy.', 'When people are told to hurry, the main change the model finds is a lower bar: they ask for less evidence, while the evidence itself is much the same.'],
-  ['Sleep loss.', 'After a night without sleep, the model finds that evidence builds more slowly, which is a different change from simply being more careless.'],
-  ['Ageing.', 'In several simple tasks, older adults were slower mainly because they set a higher bar and took longer to see and press, while their evidence was often as good as that of young adults.']
+  ['Speed against accuracy.', 'When people are told to hurry, the model finds a lower bar: they ask for less evidence. Some studies find the quality of the evidence shifts as well.'],
+  ['Sleep loss.', 'After 57 hours awake, one study found that evidence built about 30 percent more slowly, which is a different change from simply being less careful.'],
+  ['Ageing.', 'In several tasks, older adults were slower mainly because they set a higher bar and took longer to see and press, while their evidence was as good as that of young adults. In other tasks their evidence was weaker too.']
 ];
 
 function sections(){ const src = document.getElementById('science-src'); return src ? Array.from(src.querySelectorAll('section[data-tab]')) : []; }
