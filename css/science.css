@@ -11,8 +11,7 @@
 .sci-pane p{margin:0;max-width:66ch}
 .sci-pane code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper-2);padding:1px 4px}
 .sci-a{color:var(--moss);font-weight:700;overflow-wrap:anywhere}
-.sci-quote{border-left:4px solid var(--gold);padding:2px 0 2px 12px;font-style:italic}
-.sci-by{font-size:13.5px !important;color:var(--dim);padding-left:16px}
+.sci-contact{line-height:1.7}
 .sci-fig{background:var(--panel);padding:6px;max-width:560px}
 .sci-fig svg{display:block;height:auto;font-family:var(--body)}
 .sci-fig-wide{max-width:600px}

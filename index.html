@@ -93,12 +93,12 @@
     <h3>How these tasks are usually run</h3>
     <p>In a decision lab a volunteer sits at a plain screen and answers the same kind of question again and again. Studies of the task behind this game ask each person for 800 to 2,800 answers, often over several sessions, after a few hundred practice ones. The screen is kept bare on purpose and the only feedback is a short message or a few cents, because anything more could change what is being measured.</p>
     <p>That design gives clean numbers. It also asks a lot of the person doing it.</p>
-    <h3>Why build it as a game</h3>
-    <p class="sci-quote">Lab research does not always have to be boring. The tools for computational research are changing fast, and I think the human side, the part where a real person has to sit and do the task, deserves the same attention. A 2026 review put the cost of a custom research game at 50,000 to 300,000 euros. I am not an engineer, and I built this one in two days with an AI coding assistant.</p>
-    <p class="sci-by">Augie Barreirinhas, who made this</p>
-    <h3>What this is, and is not</h3>
-    <p>Driftlight keeps the stimulus and the model of the lab task. It asks for far fewer answers in a sitting, runs on whatever screen you have, and has not been checked against a lab session with the same people. Earlier studies of game versions of lab tasks mostly found that people enjoy them more and that the measurements come out about the same. So the claim here is a small one: the task can be something you would choose to do.</p>
-    <p>Questions, ideas, or places where this breaks: <a class="sci-a" href="mailto:augiebarreirinhas7@gmail.com">augiebarreirinhas7@gmail.com</a>. The code is open at <a class="sci-a" href="https://github.com/AugieBarr/driftlight" target="_blank" rel="noopener">github.com/AugieBarr/driftlight</a>.</p>
+    <h3>My reason for building this</h3>
+    <p>Getting involved in research, I quickly came to realize how boring many research tasks are. In experimental paradigms (and I'm sure this generalizes past just neuroeconomics), we literally have problems with participants staying awake.</p>
+    <p>With tools for computational research evolving rapidly now with AI, I believe the human side, where a person actually takes their own time to sit and do a task, deserves attention as well. Over a few days, I decided to gamify a common task for a foundational advancement in decision science: drift diffusion modeling (DDM).</p>
+    <p>The game design is deliberately simple to mimic the actual experimental task that decision science has used, but I purposefully tried to make it more engaging with music, unlockable characters, daily tasks, skins, playful design, etc. By playing, you automatically build out a personal DDM and hopefully enjoy the process as well.</p>
+    <p>My vision is that research tasks can be something people would choose to do and encourage them to learn about interesting topics, or at the very least not make them fall asleep.</p>
+    <p class="sci-contact">Questions, ideas, thoughts: <a class="sci-a" href="mailto:augiebarreirinhas7@gmail.com">augiebarreirinhas7@gmail.com</a><br>X: <a class="sci-a" href="https://x.com/augiebarr" target="_blank" rel="noopener">@augiebarr</a><br>Code: <a class="sci-a" href="https://github.com/AugieBarr/driftlight" target="_blank" rel="noopener">github.com/AugieBarr/driftlight</a></p>
   </section>
 
   <section data-tab="model" data-label="THE MODEL">
@@ -134,19 +134,17 @@
   <section data-tab="tells" data-label="WHAT IT TELLS YOU">
     <h3>Four numbers</h3>
     <table class="sci-table">
-      <thead><tr><th>In the game</th><th>What it is</th></tr></thead>
+      <thead><tr><th>In the game</th><th>Model parameter</th><th>What it is</th></tr></thead>
       <tbody>
-        <tr><td><strong>Sight</strong></td><td>How fast evidence builds for you from a swarm of a given strength.</td></tr>
-        <tr><td><strong>Patience, calm</strong></td><td>How much evidence you ask for before you turn, when nothing hurries you.</td></tr>
-        <tr><td><strong>Patience, chased</strong></td><td>The same, with the dark behind you.</td></tr>
-        <tr><td><strong>Hands</strong></td><td>The part of every answer that is seeing and pressing, not deciding.</td></tr>
+        <tr><td><strong>Sight</strong></td><td>Drift rate, per unit of swarm strength (<i>k</i>)</td><td>How fast evidence builds for you from a swarm of a given strength.</td></tr>
+        <tr><td><strong>Patience, calm</strong></td><td>Bound, or decision threshold, in the quiet wood (<i>A</i>, calm)</td><td>How much evidence you ask for before you turn, when nothing hurries you.</td></tr>
+        <tr><td><strong>Patience, chased</strong></td><td>Bound, or decision threshold, in the chase (<i>A</i>, chased)</td><td>The same, with the dark behind you.</td></tr>
+        <tr><td><strong>Hands</strong></td><td>Non-decision time (<i>t</i><sub>R</sub>)</td><td>The part of every answer that is seeing and pressing, not deciding.</td></tr>
       </tbody>
     </table>
     <h3>Why researchers want them</h3>
     <p>Accuracy and speed on their own are hard to read, because people trade one for the other. Someone who answers slowly and is nearly always right, and someone who answers fast with more mistakes, may see equally well and differ only in how careful they choose to be. The model puts the two on the same footing by giving a separate number to how good the evidence is and to how much of it a person waits for.</p>
     <ul class="sci-list" data-uses></ul>
-    <h3>How far to trust your own</h3>
-    <p>One walk is sixty forks, which pins the numbers loosely. The game pools your last five walks. In a check on simulated walkers with known numbers, one walk landed on the right creature 56 times in 100 and five pooled walks 70 times in 100.</p>
   </section>
 
   <section data-tab="data" data-label="YOUR DATA">
