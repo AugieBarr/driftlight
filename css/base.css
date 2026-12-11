@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #timer{position:absolute;left:0;top:100%;margin-top:4px;height:6px;background:var(--gold);width:0;pointer-events:none}
 #timer.low{background:var(--poppy)}
 .pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(22px,4vw,34px);color:var(--glow);text-shadow:2px 2px 0 #24160c;white-space:nowrap;animation:rise .8s steps(8) forwards}
-.pop.bad{color:#ffb3a1}.pop.big{font-size:clamp(26px,5vw,44px);color:#fff8e6}.pop.vio{color:#e2ccff}.pop.best{color:#fff8e6;background:var(--poppy);padding:0 10px 2px;text-shadow:none;animation-duration:1.4s}
+.pop.bad{color:#ffb3a1}.pop.big{font-size:clamp(26px,5vw,44px);color:#fff8e6}.pop.vio{color:#e2ccff}.pop.best{color:#fff8e6;background:var(--poppy);padding:0 10px 2px;text-shadow:none;animation-duration:1s}
 @keyframes rise{to{transform:translate(-50%,-190%);opacity:0}}
 
 .card{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,40,36,.35)}
@@ -168,7 +168,7 @@ h3{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margi
 .legend{display:flex;gap:18px;font-family:var(--display);font-size:18px;margin:10px 6px 0;color:var(--dim)}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--gold)}
 .legend span + span i{background:var(--hollow)}
-@media (prefers-reduced-motion:reduce){.pop{animation-duration:1.2s;animation-timing-function:linear}#mult.bump{animation:none}.meter-bar > i{transition:none}}
+@media (prefers-reduced-motion:reduce){.pop,.pop.best{animation-duration:1s;animation-timing-function:linear}#mult.bump{animation:none}.meter-bar > i{transition:none}}
 
 .dir.demo,.dir.demo:disabled{background:var(--gold);color:var(--ink);opacity:1;border-color:var(--line)}
 
