@@ -15,8 +15,14 @@ let W = 320, H = 200, cx = 160, hy = 72, sy = 80, R = 50, forkY = 152, ty0 = 190
 let geo = null, scene = null, biome = 'meadow';
 function layout(){
   const box = $('#screen'), cw = box.clientWidth || 640, ch = box.clientHeight || 400;
-  const S = Math.max(2, Math.floor(cw / 256));
-  W = clamp(Math.floor(cw / S), 160, 380); H = clamp(Math.floor(ch / S), 150, 300);
+  /* The picture covers its box. Pick a pixel size that keeps the canvas inside what the scenes are drawn for
+     (160 to 380 wide, 150 to 300 tall); where the box is taller or wider than that allows, keep its shape as far
+     as the limits go and let the canvas be cropped a little at the edges (object-fit: cover). */
+  const S = Math.max(2, Math.min(Math.floor(cw / 256), Math.floor(ch / 150)));
+  let w = cw / S, h = ch / S;
+  if(h > 300){ w *= 300 / h; h = 300; }
+  if(w > 380){ h *= 380 / w; w = 380; }
+  W = clamp(Math.floor(w), 160, 380); H = clamp(Math.floor(h), 150, 300);
   cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false;
   cx = W >> 1; hy = Math.floor(H * .36); sy = Math.round(H * .40); R = Math.round(Math.min(W * .25, H * .26));
   forkY = Math.round(H * .76); ty0 = Math.round(H * .95);

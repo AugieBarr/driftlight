@@ -15,39 +15,39 @@
 </head>
 <body>
 <div class="wrap">
- <div id="stage-box"><div id="stage">
-  <div class="top">
+ <div id="stage">
+  <div id="screen">
+    <canvas id="cv" width="320" height="200" role="img" aria-label="A green valley. A swarm of small lights drifts left or right in the shade of a great tree, above a fork in the path."></canvas>
+    <!-- everything drawn over the picture sits in one layer, which js/page.js scales with the window -->
+    <div id="ui">
+      <div class="hud" aria-hidden="true">
+        <div class="l"><span id="jar-ico"></span><span id="jar">0</span><span id="mult">x2</span></div>
+        <div class="c"><div id="stage-name">DRIFTLIGHT</div><div class="pips" id="pips"></div><div id="sub"></div></div>
+        <div class="r" id="hud-r"></div>
+        <div id="timer"></div>
+      </div>
+      <div id="pops"></div>
+      <div class="controls">
+        <button class="dir pix" id="btnL" type="button" disabled>&#9664; LEFT<small>A or left arrow</small></button>
+        <button class="dir pix" id="btnR" type="button" disabled>RIGHT &#9654;<small>D or right arrow</small></button>
+      </div>
+      <div id="toasts"></div>
+      <div class="card" id="card" hidden>
+        <div class="in pix" id="card-in"></div>
+      </div>
+      <div id="overlay" hidden></div>
+    </div>
+  </div>
+  <div id="rail">
     <span class="mark">DRIFTLIGHT</span>
     <div class="top-r">
       <button class="icon-btn" id="menu" type="button" aria-label="Pause the walk" hidden>PAUSE</button>
-      <button class="icon-btn" id="fs" type="button" aria-pressed="false" hidden>FULL SCREEN</button>
       <button class="icon-btn" id="mute" type="button" aria-pressed="false">SOUND ON</button>
+      <button class="icon-btn" id="fs" type="button" aria-pressed="false" hidden>FULL SCREEN</button>
     </div>
-  </div>
-
-  <div class="hud" aria-hidden="true">
-    <div class="l"><span id="jar-ico"></span><span id="jar">0</span><span id="mult">x2</span></div>
-    <div class="c"><div id="stage-name">DRIFTLIGHT</div><div class="pips" id="pips"></div><div id="sub"></div></div>
-    <div class="r" id="hud-r"></div>
-  </div>
-
-  <div id="screen" class="pix">
-    <canvas id="cv" width="320" height="200" role="img" aria-label="A green valley. A swarm of small lights drifts left or right in the shade of a great tree, above a fork in the path."></canvas>
-    <div id="timer"></div>
-    <div id="pops"></div>
-    <div id="toasts"></div>
-    <div class="card" id="card" hidden>
-      <div class="in pix" id="card-in"></div>
-    </div>
-    <div id="overlay" hidden></div>
-  </div>
-
-  <div class="controls">
-    <button class="dir pix" id="btnL" type="button" disabled>&#9664; LEFT<small>A or left arrow</small></button>
-    <button class="dir pix" id="btnR" type="button" disabled>RIGHT &#9654;<small>D or right arrow</small></button>
   </div>
   <div class="sr" aria-live="polite" id="live"></div>
- </div></div>
+ </div>
 
   <section id="results" hidden>
     <p class="kicker">DAWN</p>
