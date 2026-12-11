@@ -204,7 +204,7 @@ function modelSVG(f, A, Amax, c, tmax){
   const tHit = m > 1e-6 ? Math.min(tmax - f.tR, A / m) : tmax - f.tR;
   let ticks = ''; for(let s = 0; s <= tmax + 1e-6; s += .5) ticks += '<line x1="' + X(s).toFixed(1) + '" x2="' + X(s).toFixed(1) + '" y1="' + (H - B) + '" y2="' + (H - B + 4) + '" stroke="#7a6650"/><text x="' + X(s).toFixed(1) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#7a6650">' + (s % 1 ? s.toFixed(1) : s) + '</text>';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Simulated decisions: evidence against time between two bars"><rect width="' + W + '" height="' + H + '" fill="#fff8e6"/>' +
-    '<rect x="' + L + '" y="' + T + '" width="' + (X(f.tR) - L).toFixed(1) + '" height="' + ph + '" fill="#eadfbf"/><text x="' + ((L + X(f.tR)) / 2).toFixed(1) + '" y="' + (mid - 6) + '" text-anchor="middle" font-size="11" fill="#7a6650">hands</text>' +
+    '<rect x="' + L + '" y="' + T + '" width="' + (X(f.tR) - L).toFixed(1) + '" height="' + ph + '" fill="#eadfbf"/><text x="' + ((L + X(f.tR)) / 2).toFixed(1) + '" y="' + (mid - 6) + '" text-anchor="middle" font-size="11" fill="#7a6650">reflex</text>' +
     '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + mid + '" y2="' + mid + '" stroke="#c9b584" stroke-dasharray="4 5"/>' +
     '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(A).toFixed(1) + '" y2="' + Y(A).toFixed(1) + '" stroke="#3a2a1e" stroke-width="3"/><line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(-A).toFixed(1) + '" y2="' + Y(-A).toFixed(1) + '" stroke="#3a2a1e" stroke-width="3"/>' +
     '<text x="' + (W - R - 2) + '" y="' + (Y(A) - 5).toFixed(1) + '" text-anchor="end" font-size="11" fill="#3a2a1e">right, +' + A.toFixed(2) + '</text><text x="' + (W - R - 2) + '" y="' + (Y(-A) - 5).toFixed(1) + '" text-anchor="end" font-size="11" fill="#3a2a1e">wrong, −' + A.toFixed(2) + '</text>' +
@@ -226,7 +226,7 @@ function yoursHTML(){
     num('SIGHT', 'Drift rate, <em>k</em>', f.k.toFixed(1), 'How fast evidence builds, per unit of swarm strength') +
     num('PATIENCE, CALM', 'Bound, <em>A</em>', f.A1.toFixed(2), 'How much evidence you ask for in the quiet wood') +
     num('PATIENCE, CHASED', 'Bound, <em>A</em>', f.A2.toFixed(2), 'How much you ask for in the chase') +
-    num('HANDS', 'Non-decision time, <em>t<sub>R</sub></em>', f.tR.toFixed(2) + ' s', 'Time to see the swarm and press') + '</div>' +
+    num('REFLEX', 'Non-decision time, <em>t<sub>R</sub></em>', f.tR.toFixed(2) + ' s', 'Time to see the swarm and press') + '</div>' +
     '<div class="ym-pick"><span>Swarm strength</span>' + DL.model.COHS.map(v => '<button type="button" class="ym-c' + (v === c ? ' on' : '') + '" data-ym-c="' + v + '" aria-pressed="' + (v === c) + '">' + pct(v) + '</button>').join('') +
     '<button type="button" class="ym-c ym-again" data-ym-c="again">DRAW AGAIN</button></div>' +
     '<div class="ym-figs">' + fig('THE QUIET WOOD', f.A1, 0) + fig('THE CHASE', f.A2, 1) + '</div>';
