@@ -83,9 +83,11 @@ missed day, countdown offers, random loot, fake near-misses, guilt copy, fake ot
 | `js/art.js` | art | palette, scenes, sprites, icons |
 | `js/audio.js` | audio | music and sound effects |
 | `js/meta.js`, `css/meta.css` | meta | missions, ranks, unlocks, codex, stats, daily, hub and summary screens |
+| `js/science.js`, `css/science.css` | lead | The Science panel (2.4): five tabs whose text lives in `#science-src` in `index.html`, the diagrams, and the ten-trial lab copy. Exposes `DL.science = { html, mounted, tab, lab }`; meta shows it as `PANELS.science` and leaves it out when the module is absent. Records nothing. |
+| `js/page.js` | lead | 2.4: fits `#stage` (top bar, HUD, picture, buttons) to the window with CSS zoom, gives a tall narrow window's spare height to the picture, sends the game a resize when the picture box changes, and runs the full-screen button. |
 | `dev/*` | anyone | test pages, one per module, named after the module |
 
-Script order in `index.html`: core, model, trace, art, audio, meta, game.
+Script order in `index.html`: core, model, trace, maker, art, audio, science, meta, game, page.
 
 ## core (lead): what every module can rely on
 

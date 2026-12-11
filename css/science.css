@@ -1,0 +1,66 @@
+/* Driftlight science panel: tabs, prose and the lab-version demo inside a menu sheet. */
+.m-sheet-sci{max-width:780px;height:100%}
+.sci{display:grid;gap:10px;align-content:start;min-width:0}
+.sci-tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:-3px;z-index:2;background:var(--panel);margin:-3px -4px 0 -2px;padding:5px 4px 8px 2px;border-bottom:2px solid var(--paper-2)}
+.sci-tab{font-family:var(--display);font-size:18px;letter-spacing:.05em;line-height:1;background:var(--paper-2);color:var(--dim);border:0;padding:7px 10px 8px;touch-action:manipulation}
+.sci-tab:hover{color:var(--ink)}
+.sci-tab.on{background:var(--moss);color:#fff8e6}
+.sci-pane{display:grid;gap:9px;align-content:start;min-width:0}
+.sci-pane h3{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.1;color:var(--moss);margin:8px 0 0}
+.sci-pane h3:first-child{margin-top:0}
+.sci-pane p{margin:0;max-width:66ch}
+.sci-pane code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper-2);padding:1px 4px}
+.sci-a{color:var(--moss);font-weight:700;overflow-wrap:anywhere}
+.sci-quote{border-left:4px solid var(--gold);padding:2px 0 2px 12px;font-style:italic}
+.sci-by{font-size:13.5px !important;color:var(--dim);padding-left:16px}
+.sci-fig{background:var(--panel);padding:6px;max-width:560px}
+.sci-fig svg{display:block;height:auto;font-family:var(--body)}
+.sci-fig-wide{max-width:600px}
+.sci-time{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sci-time li{display:grid;grid-template-columns:108px 1fr;gap:10px;align-items:baseline;font-size:15px;line-height:1.4}
+.sci-time b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--gold-d);letter-spacing:.03em}
+.sci-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sci-list li{background:#fffdf2;border-left:4px solid var(--moss);padding:8px 12px;font-size:15px;line-height:1.4}
+.sci-table{border-collapse:collapse;width:100%;max-width:66ch;font-size:15px}
+.sci-table th,.sci-table td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--paper-2)}
+.sci-table th{font-family:var(--display);font-weight:400;letter-spacing:.06em;color:var(--dim)}
+.sci-table td:first-child{white-space:nowrap}
+.sci-code{position:relative;background:#1f2a22;max-width:100%;min-width:0}
+.sci-code pre{margin:0;padding:14px;max-height:260px;overflow:auto;color:#e8f0d8;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;tab-size:4}
+.sci-code .btn{position:absolute;top:8px;right:20px}
+.sci-fields summary{font-family:var(--display);font-size:20px;color:var(--moss);cursor:pointer}
+.sci-fields table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:13.5px}
+.sci-fields th,.sci-fields td{text-align:left;vertical-align:top;padding:4px 8px;border-bottom:1px solid var(--paper-2);overflow-wrap:anywhere}
+.sci-fields th{font-family:var(--display);font-weight:400;letter-spacing:.06em;color:var(--dim)}
+.sci-fields h4{font-family:var(--display);font-weight:400;font-size:19px;margin:10px 0 2px;color:var(--moss)}
+.sci-fields code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper-2);padding:1px 4px}
+
+/* the lab version: deliberately plain */
+.lab{background:#111;color:#ddd;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;max-width:600px}
+.lab-cv{display:block;width:230px;height:230px;background:#000;grid-row:1 / span 2}
+.lab-ui{display:flex;gap:8px;flex-wrap:wrap;align-self:end}
+.lab-out{font-size:14px !important;line-height:1.35;color:#ddd;align-self:start;min-height:4em}
+
+@container mroot (max-width:520px){
+  .sci-tab{font-size:15px;padding:6px 7px 7px}
+  .sci-pane h3{font-size:21px}
+  .sci-time li{grid-template-columns:1fr;gap:0}
+  .sci-code .btn{position:static;display:block;margin:8px 8px 0 auto}
+  .sci-table td:first-child{white-space:normal}
+  .lab{grid-template-columns:1fr;justify-items:center}
+  .lab-cv{width:200px;height:200px;grid-row:auto}
+  .lab-ui{justify-content:center}
+  .lab-ui [data-lab-act="start"]{order:-1;flex:1 0 100%}
+  .lab-out{text-align:center;min-height:3.2em}
+}
+
+/* the menu row has one more button now: tighten it on phones so it still fits on one line */
+@container mroot (max-width:520px){
+  .m-nav{gap:4px}
+  .m-navb{font-size:13px !important;padding:5px 3px 6px !important;letter-spacing:0}
+  .m-nav .m-xs-hide{display:none}
+  .m-scilink{font-size:14px;padding:5px 8px 6px;letter-spacing:.06em}
+}
+@container mroot (max-width:330px){
+  .m-navb{font-size:12px !important;padding:4px 2px 5px !important}
+}

@@ -612,9 +612,9 @@ function showResults(res, fresh){
   const rd = res.reading;
   if(rd && DL.CREATURES[rd.beast]){
     const rn = DL.CREATURES[rd.beast].name.toLowerCase(), nums = ' (sight ' + rd.fit.k.toFixed(1) + ', patience ' + rd.fit.A1.toFixed(2) + ' calm and ' + rd.fit.A2.toFixed(2) + ' chased)';
-    if(rd.walks <= 1) read.push('One walk is a first sketch: sixty forks pin these numbers only loosely. The wood pools your last five walks, and its reading of you settles there. This was walk 1 of 5.');
+    if(rd.walks <= 1) read.push('One walk is a first sketch: sixty forks pin these numbers only loosely. The wood pools your last five walks, and its reading of you steadies there. This was walk 1 of 5.');
     else if(!rd.firm) read.push('Pooling your last ' + rd.walks + ' walks, the wood reads you as <strong>' + rn + '</strong>' + nums + '. That is ' + rd.walks + ' of 5, so it is still taking shape.');
-    else read.push('Pooling your last five walks, the wood reads you as <strong>' + rn + '</strong>' + nums + '. Five walks is where the numbers settle, and this is the reading your shadow walks with.');
+    else read.push('Pooling your last five walks, the wood reads you as <strong>' + rn + '</strong>' + nums + '. Five walks is as steady as this reading gets: on simulated walkers it names the right creature about 7 times in 10. This is the reading your shadow walks with.');
   }
   if(prev && prev.beast && DL.CREATURES[prev.beast]) read.push('Last time the wood read you as ' + DL.CREATURES[prev.beast].name.toLowerCase() + ', with patience ' + (+prev.A1).toFixed(2) + ' and sight ' + (+prev.k).toFixed(1) + '.');
   $('#r-read').innerHTML = read.map(s => '<p>' + s + '</p>').join('');

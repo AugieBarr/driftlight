@@ -452,7 +452,7 @@ window.metaSelfTest = function(){
     document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
     ok('title: Escape leaves it alone', dev.screen() === 'title');
     ov.querySelector('[data-act="fullmenu"]').click();
-    ok('title: MENU opens the full hub', dev.screen() === 'hub' && !!ov.querySelector('.m-hub') && ov.querySelectorAll('.m-nav [data-panel]').length === 6 && Array.from(ov.querySelectorAll('.m-nav [data-panel]')).map(b => b.getAttribute('data-panel')).join() === 'how,codex,wardrobe,stats,settings,data');
+    ok('title: MENU opens the full hub', dev.screen() === 'hub' && !!ov.querySelector('.m-hub') && ov.querySelectorAll('.m-nav [data-panel]').length === 6 && Array.from(ov.querySelectorAll('.m-nav [data-panel]')).map(b => b.getAttribute('data-panel')).join() === 'how,codex,wardrobe,stats,settings,data' && !ov.querySelector('.m-scilink'));
     ov.querySelector('.m-nav [data-panel="how"]').click(); ok('hub: HOW TO PLAY is in the menu row and its PLAY starts the Long Walk', dev.screen() === 'how' && (ov.querySelector('.m-how-play').click(), stub.started === 'walk')); DL.meta._dev.menu(true); DL.meta.showHub();
     ok('hub: Deep Wood tile is a disabled button', (() => { const b = ov.querySelector('[data-act="play"][data-mode="deep"]'); return b && b.disabled; })());
     ok('hub: primary button plays the Long Walk on a first visit', (() => { const b = ov.querySelector('[data-primary]'); return b && b.getAttribute('data-mode') === 'walk'; })());
@@ -815,11 +815,16 @@ window.metaSelfTest = function(){
       ok('dataset: the screen is called Your dataset', txt(ov.querySelector('.m-sheet-t')) === 'YOUR DATASET');
       ok('data: no form, no outside link, nothing that asks the player to send anything', !ov.querySelector('form, img, iframe, input') && Array.from(ov.querySelectorAll('a')).every(a => a.getAttribute('href') === '#dataset') && !/https?:|www\.|@|\bsend\b|\bshare\b|\bemail\b|\bupload\b|\bsubmit\b/i.test(txt(body)));
       ok('dataset: what you can do with it, five things, then a link down the page', txt(body.querySelector('.m-uses').previousElementSibling) === 'WHAT YOU CAN DO WITH IT' && body.querySelectorAll('.m-uses li').length === 5 && /^Fit your own model outside the game, with error bars\.$/.test(txt(body.querySelector('.m-uses li'))) && /every fork stores the seed/i.test(txt(body.querySelector('.m-uses'))) &&
-        (() => { const a = body.querySelector('a.m-link'); return !!a && a.getAttribute('href') === '#dataset' && txt(a) === 'The field guide and a starter script are further down this page.'; })(), txt(body.querySelector('.m-uses')));
-      { const a = body.querySelector('a.m-link'), sec = document.getElementById('dataset'); let hit = 0; const real = sec.scrollIntoView; sec.scrollIntoView = () => { hit++; }; const h0 = location.hash; a.click(); sec.scrollIntoView = real;
-        ok('dataset: the link scrolls the page to its dataset section and leaves the address alone', hit === 1 && location.hash === h0 && dev.screen() === 'data', hit);
-        sec.id = 'dataset-gone'; openPanel('data'); const gone = !ov.querySelector('a') && !/field guide/.test(txt()); sec.id = 'dataset'; openPanel('data');
-        ok('dataset: on a page without that section the sentence is left out', gone); }
+        !body.querySelector('.m-link'), txt(body.querySelector('.m-uses')));
+      { DL.science = { html(){ return '<div class="sci"><p>stub science</p></div>'; }, mounted(){ DL.science.n = (DL.science.n || 0) + 1; } };
+        openPanel('data'); const a = ov.querySelector('.m-sheet-b button.m-link');
+        ok('2.4 dataset: with the science panel there, a link points to its data tab', !!a && a.getAttribute('data-panel') === 'science' && a.getAttribute('data-tab') === 'data' && txt(a) === 'The field guide and a starter script are in The Science, under Your Data.', a && txt(a));
+        if(a) a.click();
+        ok('2.4 science: the link opens the science sheet and tells the module it is mounted', dev.screen() === 'science' && !!ov.querySelector('.m-sheet-sci .sci') && DL.science.n === 1, dev.screen());
+        hub(); const nav = Array.from(ov.querySelectorAll('.m-nav [data-panel]')).map(b => b.getAttribute('data-panel')).join();
+        ok('2.4 hub: THE SCIENCE joins the menu when the module is there', nav === 'how,science,codex,wardrobe,stats,settings,data', nav);
+        delete DL.science; openPanel('data'); const gone = !ov.querySelector('.m-sheet-b .m-link') && !/field guide/.test(txt());
+        ok('dataset: without the science panel the sentence is left out', gone); }
       const j = dev.fitJSON(); let o = null; try{ o = JSON.parse(j); }catch(e){}
       ok('data: Copy my model is one line of JSON with the four numbers, the creature and the version', !!o && j.indexOf('\n') < 0 && Object.keys(o).join() === 'game,version,creature,k,A1,A2,tR' && o.version === DL.VERSION && o.creature === 'OTTER' && o.k === 9.4 && ['A1', 'A2', 'tR'].every(k => typeof o[k] === 'number'), j);
       const rb = ov.querySelector('[data-act="reset"]'); rb.click();
@@ -957,10 +962,10 @@ window.metaSelfTest = function(){
         const p = ov.querySelector('.m-pool'), T = DL.TIERS[DL.tierOf('HERON')], own = ov.querySelector('.m-read');
         ok('2.3 reading: the pooled creature, in its tier colour, under the walk\'s own creature', !!p && /The Heron/.test(txt(p.querySelector('.m-pool-t'))) && txt(p.querySelector('.m-tier')) === T.name.toUpperCase() && p.style.getPropertyValue('--tc') === T.color && /This walk read as /.test(txt(own)) && /The Otter\./.test(txt(own)) && !/The wood read you as/.test(txt(own)) && !!(own.compareDocumentPosition(p) & 4), p && txt(p));
         ok('2.3 reading: five pips, 3 OF 5 WALKS, and words that say it is not settled', !!p && p.querySelectorAll('.m-walks-p i').length === 5 && p.querySelectorAll('.m-walks-p i.m-on').length === 3 && txt(p.querySelector('.m-walks b')) === '3 OF 5 WALKS' && p.querySelector('.m-walks').getAttribute('aria-label') === '3 of 5 walks' &&
-          /Your reading so far: /.test(txt(p)) && /Not settled yet\. It can change until you have five walks\./.test(txt(p)) && !p.classList.contains('m-pool-firm') && !/settled reading/i.test(txt(p)), p && txt(p));
+          /Your reading so far: /.test(txt(p)) && /Still taking shape\. It can change until you have five walks\./.test(txt(p)) && !p.classList.contains('m-pool-firm') && !/five-walk reading/i.test(txt(p)), p && txt(p));
         sum({ mode:'walk', player:'good', beast:'FOX', seed:6, reading:{ walks:5, forks:300, firm:true, beast:'STAG', fit:FIT } });
         const pf = ov.querySelector('.m-pool');
-        ok('2.3 reading: at five walks it reads as settled', !!pf && pf.classList.contains('m-pool-firm') && pf.querySelectorAll('.m-walks-p i.m-on').length === 5 && txt(pf.querySelector('.m-walks b')) === '5 OF 5 WALKS' && /^Your settled reading: The Stag/.test(txt(pf)) && /It rests on your last five walks\./.test(txt(pf)) && !/so far|Not settled/.test(txt(pf)), pf && txt(pf));
+        ok('2.3 reading: at five walks it reads as settled', !!pf && pf.classList.contains('m-pool-firm') && pf.querySelectorAll('.m-walks-p i.m-on').length === 5 && txt(pf.querySelector('.m-walks b')) === '5 OF 5 WALKS' && /^Your five-walk reading: The Stag/.test(txt(pf)) && /It rests on your last five walks\./.test(txt(pf)) && !/so far|Still taking shape/.test(txt(pf)), pf && txt(pf));
         sum({ mode:'walk', player:'good', beast:'FOX', seed:7, reading:null });
         ok('2.3 reading: with no reading nothing new shows', !ov.querySelector('.m-pool, .m-pool-w') && /The wood read you as /.test(txt(ov.querySelector('.m-read'))) && /The Fox\./.test(txt(ov.querySelector('.m-read'))));
         let junk = 0; for(const j of [{ walks:0, beast:'OWL' }, { walks:3, beast:'<b>x</b>' }, { walks:2, beast:'DRAGON' }, 'x', 7, { walks:'3', beast:'OWL' }, []]){ sum({ mode:'walk', player:'good', beast:'FOX', reading:j }); if(ov.querySelector('.m-pool, .m-pool-w')) junk++; }

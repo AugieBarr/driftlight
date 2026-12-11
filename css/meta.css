@@ -587,6 +587,9 @@
 .m-uses li::marker{color:var(--leaf)}
 .m-link{color:var(--moss);text-decoration:underline;text-underline-offset:2px}
 .m-link:hover{color:var(--ink)}
+button.m-linkb{background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
+.m-scilink{justify-self:center;background:rgba(36,22,12,.55);border:0;font-family:var(--display);font-size:17px;letter-spacing:.1em;line-height:1;color:#fff8e6;padding:6px 10px 7px;touch-action:manipulation}
+.m-scilink:hover{color:var(--glow);text-decoration:underline}
 
 @container mroot (min-width:700px) and (min-height:500px){
   .m-goal{display:block}

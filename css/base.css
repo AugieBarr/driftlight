@@ -28,7 +28,12 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
-.wrap{max-width:880px;margin:0 auto;padding:14px 16px 64px}
+/* The game is a stage that fills the window. js/page.js sets its width and zoom so that the top bar, the picture
+   and the two buttons fit exactly. The reading, when there is one, is on the page underneath. */
+.wrap{margin:0;padding:0}
+#stage-box{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{width:100%;max-width:880px;padding:10px 14px 14px;flex:none}
+#results{max-width:880px;margin:0 auto;padding:14px 16px 64px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--poppy);outline-offset:3px}
 [hidden]{display:none !important}

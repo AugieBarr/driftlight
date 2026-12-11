@@ -11,13 +11,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+20&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/meta.css">
+<link rel="stylesheet" href="css/science.css">
 </head>
 <body>
 <div class="wrap">
+ <div id="stage-box"><div id="stage">
   <div class="top">
     <span class="mark">DRIFTLIGHT</span>
     <div class="top-r">
       <button class="icon-btn" id="menu" type="button" aria-label="Pause the walk" hidden>PAUSE</button>
+      <button class="icon-btn" id="fs" type="button" aria-pressed="false" hidden>FULL SCREEN</button>
       <button class="icon-btn" id="mute" type="button" aria-pressed="false">SOUND ON</button>
     </div>
   </div>
@@ -44,6 +47,7 @@
     <button class="dir pix" id="btnR" type="button" disabled>RIGHT &#9654;<small>D or right arrow</small></button>
   </div>
   <div class="sr" aria-live="polite" id="live"></div>
+ </div></div>
 
   <section id="results" hidden>
     <p class="kicker">DAWN</p>
@@ -81,41 +85,89 @@
     </div>
     <div class="legend"><span><i></i>Quiet wood</span><span><i></i>Chased</span></div>
   </section>
+</div>
 
-  <section class="prose" id="how">
-    <p class="kicker">UNDER THE LANTERN</p>
-    <h2 class="sec">What the lights are measuring</h2>
-    <p>This is one of the most used tasks in the science of decisions, dressed for a walk. Each light either follows the swarm or wanders at random. The share that follow changes from fork to fork, from 5 percent up to 80. The game records which way you turned and how long you took.</p>
-    <p>Those two records are enough to fit a <strong>drift-diffusion model</strong>, first set out by Roger Ratcliff in 1978. The model treats a choice as evidence piling up, noisily, until it reaches a bar. Three numbers describe you. <strong>Sight</strong> is how fast the evidence builds. <strong>Patience</strong> is how high you set the bar. <strong>Reflex</strong> is the time spent seeing and pressing, which is not deciding at all.</p>
-    <p>The fit follows Palmer, Huk and Shadlen (Journal of Vision, 2005): evidence builds in proportion to the share of lights that agree, and one curve has to explain both your accuracy and your speed. The Hollow is there to test a well-known pattern, that people under time pressure lower the bar. The fit assumes your sight is the same in both woods and lets only the bar move. Which of the nine creatures you get depends on where you set the bar when calm and which way the chase moved it, so playing in a different style really does get you a different reading.</p>
-    <p>Once the wood has read you, it sends your <strong>shadow</strong> to walk beside you. The shadow is the model with your numbers, making its own simulated choice at every fork you face. It is as quick and as careful as you were on your last Long Walk, no better and no worse, which is what makes it worth racing.</p>
-    <p>The tiers say how uncommon a reading is. They were set by running thousands of simulated walkers through the wood and counting where they landed: about four in five come out as a common creature and about one in fourteen as an epic one. Real walkers may sort differently. The two legends are not readings at all. They are feats.</p>
-    <p>After your first walk, no two nights are set up alike. Some nights the dark comes first and the quiet wood second, so that practice and tiredness cannot pass for an effect of the chase. Some nights right turns in a row multiply your catch, and on others every right turn pays the same steady amount, so you can see whether chasing a streak changes how careful you are. Each of the four kinds comes round once in every four walks, and your record notes which kind each walk was.</p>
-    <p>If you are called away, press <strong>Pause</strong> at the top of the picture, or Escape, or P. The walk also pauses by itself when you stop answering, and the forks that went by without you are not counted. From the pause card you can stop and throw the whole walk away. Your screen, your hand and your sleep all move the numbers too. This is a game built on a real model. It is not a test of anything.</p>
-    <p>Your progress and a detailed record of your runs are kept in this browser only, on this device. Nothing a visitor does is sent anywhere. You can copy that record out as plain text, leave single runs out of it, delete them, switch recording off, or clear everything, from the menu under <strong>Your data</strong>. On some copies of the game the page also reads one thing from outside, the maker's mark: the best scores and the model numbers of the person who made this, published from their own copy so that you have something real to beat. Where there is a mark, you will see the maker's shadow offered, and if you race it those numbers are noted in your own record of that run.</p>
+<div id="science-src" hidden>
+
+  <section data-tab="why" data-label="WHY">
+    <h3>How these tasks are usually run</h3>
+    <p>In a decision lab a volunteer sits at a plain screen and answers the same kind of question again and again. Studies of the task behind this game ask each person for 800 to 2,800 answers, often over several sessions, after a few hundred practice ones. The screen is kept bare on purpose and the only feedback is a short message or a few cents, because anything more could change what is being measured.</p>
+    <p>That design gives clean numbers. It also asks a lot of the person doing it.</p>
+    <h3>Why build it as a game</h3>
+    <p class="sci-quote">Lab research does not always have to be boring. The tools for computational research are changing fast, and I think the human side, the part where a real person has to sit and do the task, deserves the same attention. A 2026 review put the cost of a custom research game at 50,000 to 300,000 euros. I am not an engineer, and I built this one in two days with an AI coding assistant.</p>
+    <p class="sci-by">Augie Barreirinhas, who made this</p>
+    <h3>What this is, and is not</h3>
+    <p>Driftlight keeps the stimulus and the model of the lab task. It asks for far fewer answers in a sitting, runs on whatever screen you have, and has not been checked against a lab session with the same people. Earlier studies of game versions of lab tasks mostly found that people enjoy them more and that the measurements come out about the same. So the claim here is a small one: the task can be something you would choose to do.</p>
+    <p>Questions, ideas, or places where this breaks: <a class="sci-a" href="mailto:augiebarreirinhas7@gmail.com">augiebarreirinhas7@gmail.com</a>. The code is open at <a class="sci-a" href="https://github.com/AugieBarr/driftlight" target="_blank" rel="noopener">github.com/AugieBarr/driftlight</a>.</p>
   </section>
 
-  <section class="prose" id="dataset">
-    <p class="kicker">YOUR DATASET</p>
-    <h2 class="sec">Every fork you walk is a row of data</h2>
-    <p>While you play, the game writes down each decision you make: the swarm you were shown (how strong, which way, and the seed it was drawn from, so the same fork can be redrawn), which way you turned, how long you took, whether the dark was chasing you, and your streak and flames at that moment. One Long Walk is sixty rows. Walk a few times and you hold something most people never see: a clean record of how you, in particular, make up your mind.</p>
-    <div class="ds-meter pix">
-      <div><strong id="ds-forks">0</strong><span>forks in your dataset</span></div>
-      <p id="ds-next">One Long Walk makes the first sixty.</p>
-      <button type="button" class="ds-btn" id="ds-copy">COPY MY RUNS</button>
+  <section data-tab="model" data-label="THE MODEL">
+    <h3>A decision as evidence piling up</h3>
+    <p>The drift-diffusion model treats a choice between two options as noisy evidence that builds until it reaches a bar. Strong evidence climbs quickly. Weak evidence wanders, takes longer, and sometimes reaches the wrong bar.</p>
+    <div class="sci-fig pix-s" data-fig="paths" role="img" aria-label="Three wandering lines start in the middle and stop when they reach the upper or the lower bar."></div>
+    <p class="m-note">Three simulated decisions. Each line is evidence over time. It stops at the first bar it touches: the upper bar is the right answer, the lower bar the wrong one.</p>
+    <h3>A brief history</h3>
+    <ul class="sci-time" data-history></ul>
+  </section>
+
+  <section data-tab="task" data-label="THE REAL TASK">
+    <h3>What the lab version looks like</h3>
+    <p>This is a simplified copy of the display a lab would use: white dots in a circle on a dark screen. A small share of the dots move left or right together and the rest are scattered at random. Keep your eyes on the cross and say which way the dots are going. There is no score, no path and no creature.</p>
+    <div class="sci-fig sci-fig-wide pix-s" data-fig="coh" role="img" aria-label="Three dark circles of white dots with arrows. In the first every arrow points right, in the second half of them do, and in the third only two do."></div>
+    <p class="m-note">Each circle is one moment of the display, with an arrow added to show where each dot is heading. The share of dots moving together is called the coherence, and it is the one thing the experimenter changes from trial to trial. The real display has no arrows, and at low coherence it looks like static.</p>
+    <h3>One trial</h3>
+    <div class="sci-fig sci-fig-wide pix-s" data-fig="trial" role="img" aria-label="Three frames in order: a cross on a dark screen, then moving dots, then the answer, left or right."></div>
+    <p class="m-note">A cross to look at, then the dots, then your answer by key press or by a glance at a target. The screen clears and the next trial starts. Nothing else happens.</p>
+    <h3>Try ten</h3>
+    <div class="lab pix-s" data-lab>
+      <canvas class="lab-cv" width="300" height="300" role="img" aria-label="A dark screen with a fixation cross and a circle of moving white dots."></canvas>
+      <div class="lab-ui">
+        <button type="button" class="btn small" data-lab-act="left" disabled>&#9664; LEFT</button>
+        <button type="button" class="btn small leaf" data-lab-act="start">START 10 TRIALS</button>
+        <button type="button" class="btn small" data-lab-act="right" disabled>RIGHT &#9654;</button>
+      </div>
+      <p class="lab-out" aria-live="polite">Ten trials. Answer with the buttons or the arrow keys. Nothing here is recorded.</p>
     </div>
-    <h3 class="ds-h">What you can do with it</h3>
-    <ul class="ds-uses">
-      <li><strong>Fit your own model.</strong> The script below fits the same four numbers the game does, pooled over every Long Walk in your file, with error bars. One walk gives a rough fit. Five walks pin the numbers down for about nine simulated walkers in ten.</li>
-      <li><strong>Experiment on yourself.</strong> Play rested and tired, morning and night, before coffee and after, on a phone and on a laptop. Then see which of your four numbers moved: your sight, your bar, or only your reflex.</li>
-      <li><strong>Look for your habits.</strong> People usually slow down on the turn after a mistake. Do you? Does a long streak make you quicker, or careless? Every fork carries what came just before it.</li>
-      <li><strong>Compare with a friend.</strong> Swap files. Two people can score the same and decide in opposite ways, one sharp-eyed and hasty, the other patient with weaker sight.</li>
-      <li><strong>Replay a decision.</strong> Each fork stores its seed, so you can redraw the exact swarm that fooled you and look at it for as long as you like.</li>
-      <li><strong>Train something on it.</strong> Teach a small program to predict your next turn and how long you will take, with the four-number model as the score to beat. Or run a program of your own through the same forks and see whether it trades speed for care the way you do.</li>
+    <p>A lab study asks each person for 800 to 2,800 of these.</p>
+  </section>
+
+  <section data-tab="tells" data-label="WHAT IT TELLS YOU">
+    <h3>Four numbers</h3>
+    <table class="sci-table">
+      <thead><tr><th>In the game</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sight</strong></td><td>How fast evidence builds for you from a swarm of a given strength.</td></tr>
+        <tr><td><strong>Patience, calm</strong></td><td>How much evidence you ask for before you turn, when nothing hurries you.</td></tr>
+        <tr><td><strong>Patience, chased</strong></td><td>The same, with the dark behind you.</td></tr>
+        <tr><td><strong>Hands</strong></td><td>The part of every answer that is seeing and pressing, not deciding.</td></tr>
+      </tbody>
+    </table>
+    <h3>Why researchers want them</h3>
+    <p>Accuracy and speed on their own are hard to read, because people trade one for the other. Someone who answers slowly and is nearly always right, and someone who answers fast with more mistakes, may see equally well and differ only in how careful they choose to be. The model puts the two on the same footing by giving a separate number to how good the evidence is and to how much of it a person waits for.</p>
+    <ul class="sci-list" data-uses></ul>
+    <h3>How far to trust your own</h3>
+    <p>One walk is sixty forks, which pins the numbers loosely. The game pools your last five walks. In a check on simulated walkers with known numbers, one walk landed on the right creature 56 times in 100 and five pooled walks 70 times in 100.</p>
+  </section>
+
+  <section data-tab="data" data-label="YOUR DATA">
+    <h3>Every fork you walk is a row of data</h3>
+    <p>While you play, the game writes down each decision: the swarm you were shown (how strong, which way, and the seed it was drawn from), which way you turned, how long you took, how much time you had, and what was going on in the game around it.</p>
+    <h3>Where it is kept</h3>
+    <p>Your progress and your record are saved in this browser, on this device, for this copy of the game. Nothing you do here is sent anywhere, and this copy of the game collects nothing. Clearing the browser's site data erases it, a private window does not keep it, and another browser or device starts fresh. The browser keeps your most recent sixty runs, so copy the record out now and then if you want all of it.</p>
+    <p><button type="button" class="btn small leaf" data-act="open" data-panel="data">OPEN YOUR DATA</button></p>
+    <p class="m-note">There you can copy your runs out as text, leave single runs out, delete them, or switch recording off.</p>
+    <h3>What you can do with it</h3>
+    <ul class="sci-list">
+      <li><strong>Fit your own model.</strong> The script below fits the same four numbers the game does, pooled over every Long Walk in your file, with error bars.</li>
+      <li><strong>Experiment on yourself.</strong> Play rested and tired, morning and night, on a phone and on a laptop. Then see which of your four numbers moved.</li>
+      <li><strong>Look for your habits.</strong> People usually slow down on the turn after a mistake. Do you? Every fork carries what came just before it.</li>
+      <li><strong>Compare with a friend.</strong> Swap files. Two people can score the same and decide in opposite ways.</li>
+      <li><strong>Replay a decision.</strong> Each fork stores its seed, so the exact swarm that fooled you can be redrawn.</li>
+      <li><strong>Train something on it.</strong> Teach a small program to predict your next turn and how long you will take, with the four-number model as the score to beat.</li>
     </ul>
-    <h3 class="ds-h">Starter script</h3>
+    <h3>Starter script</h3>
     <p>Paste your copied runs into a file called <code>my_runs.jsonl</code>, save the script as <code>driftlight_starter.py</code> beside it, and run <code>python3 driftlight_starter.py my_runs.jsonl</code>. It needs Python and nothing else.</p>
-    <div class="ds-code pix"><button type="button" class="ds-btn" id="ds-copy-py">COPY THE SCRIPT</button><pre id="ds-py" tabindex="0"><!--STARTER:BEGIN-->#!/usr/bin/env python3
+    <div class="sci-code"><button type="button" class="btn small" data-sci-act="copy-code">COPY THE SCRIPT</button><pre tabindex="0"><!--STARTER:BEGIN-->#!/usr/bin/env python3
 """Driftlight starter: read your own runs and fit your own decision model.
 
     python3 driftlight_starter.py my_runs.jsonl      (or --selftest to check the script)
@@ -422,7 +474,7 @@ def main(argv):
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
 <!--STARTER:END--></pre></div>
-    <details class="ds-fields"><summary>Field guide: what each line holds</summary><div id="ds-fields"><!--FIELDS:BEGIN--><h4>Driftlight run record: field guide</h4>
+    <details class="sci-fields"><summary>Field guide: what each line holds</summary><div><!--FIELDS:BEGIN--><h4>Driftlight run record: field guide</h4>
 <p>Your export is plain text, one JSON object per line. Each run is one <code>run</code> line, then one <code>fork</code> line per fork shown, then one <code>end</code> line. Times are in seconds unless a row says otherwise. This guide follows the recorder in <code>js/trace.js</code> at game version 2.3 (record format 2); <code>SCHEMA.md</code> has the full detail. Runs you chose to leave out are not in your export.</p>
 <h4>The <code>run</code> line: one per run</h4>
 <table><thead><tr><th>Field</th><th>Type</th><th>Meaning and unit</th></tr></thead><tbody><tr><td><code>type</code>, <code>schema</code>, <code>version</code></td><td>text, whole number, text</td><td>Always <code>"run"</code> and <code>2</code>; then the game version that wrote the run, such as <code>"2.3"</code>.</td></tr><tr><td><code>id</code></td><td>text</td><td>Random 10-character id of this run. It is not tied to you or your browser.</td></tr><tr><td><code>day</code>, <code>hour</code></td><td>text, whole number</td><td>Local day (<code>YYYY-MM-DD</code>) and local hour (0 to 23) the run started. No minutes are kept.</td></tr><tr><td><code>nth</code></td><td>whole number</td><td>How many runs this browser had started, counting this one.</td></tr><tr><td><code>mode</code></td><td>text</td><td><code>"walk"</code> (the Long Walk), <code>"deep"</code> (the Deep Wood) or <code>"daily"</code> (Today's Path).</td></tr><tr><td><code>seed</code></td><td>whole number</td><td>The run's random seed. On Today's Path it is the same for everyone that day.</td></tr><tr><td><code>practice</code></td><td>true or false</td><td>True for a repeat of Today's Path after the first try of the day.</td></tr><tr><td><code>order</code></td><td>text or null</td><td>On a Long Walk, which wood came first: <code>"calm-first"</code> or <code>"chase-first"</code>. Null in the other modes (2.3 and later).</td></tr><tr><td><code>pay</code></td><td>text or null</td><td>On a Long Walk, how right turns were paid: <code>"streak"</code> (a longer streak pays more) or <code>"flat"</code> (every right turn pays 2.5 times the base, and a streak adds nothing). Null in the other modes (2.3 and later).</td></tr><tr><td><code>W</code>, <code>H</code>, <code>S</code>, <code>dpr</code></td><td>numbers</td><td>Game picture width and height in its own pixels, screen pixels per game pixel, and the device pixel ratio.</td></tr><tr><td><code>hz</code></td><td>whole number or null</td><td>Screen refresh rate measured before the run, in frames per second.</td></tr><tr><td><code>R</code>, <code>ndots</code>, <code>st</code></td><td>numbers</td><td>The swarm: its radius in game pixels, the number of lights, and how far a light moves per step in game pixels.</td></tr><tr><td><code>stepMs</code>, <code>respawn</code>, <code>gen</code></td><td>numbers, text</td><td>Step length in milliseconds (50), the chance per step that a light is redrawn elsewhere (0.04), and the swarm generator's tag.</td></tr><tr><td><code>device</code>, <code>touch</code>, <code>reduced</code></td><td>text, true or false</td><td><code>"touch"</code> or <code>"desktop"</code>, whether the browser has touch input, and whether reduced motion was asked for.</td></tr><tr><td><code>sound</code></td><td>true or false</td><td>True when sound was on at the start.</td></tr><tr><td><code>shadow</code></td><td>object or null</td><td>The shadow walker shown beside you, or null if there was none (2.1 and later).</td></tr><tr><td><code>shadow.who</code></td><td>text</td><td><code>"you"</code> (your last read walk), <code>"maker"</code> (the game maker's published numbers) or <code>"guide"</code> (a creature you chose to follow; 2.2).</td></tr><tr><td><code>shadow.form</code>, <code>shadow.guide</code></td><td>text, text or null</td><td>The creature the shadow was drawn as, and the creature followed (null unless <code>who</code> is <code>"guide"</code>). Both 2.2.</td></tr><tr><td><code>shadow.k</code>, <code>.A1</code>, <code>.A2</code>, <code>.tR</code></td><td>numbers</td><td>The four model numbers the shadow played with (see <code>fit</code> below).</td></tr></tbody></table>
@@ -433,6 +485,7 @@ if __name__ == "__main__":
 <h4>Rebuilding a swarm from <code>sseed</code></h4>
 <p>Seed the game's generator (<code>DL.rng</code> in <code>js/core.js</code>) with <code>sseed</code> and place <code>ndots</code> lights, each at angle <code>rng() * 6.283</code> and radius <code>sqrt(rng()) * R</code>; then for every 50 ms step, for each light in order, redraw it the same way if <code>rng() &lt; 0.04</code>, otherwise step it <code>dir * st</code> sideways if <code>rng() &lt; c</code>, otherwise step it <code>st</code> at the new angle <code>rng() * 6.283</code>, and after a step flip a light that has left the circle to -0.96 times its position. The mean over the lights of the sideways step just taken (<code>dir</code>, the cosine of the new angle, or 0 for a redrawn light), multiplied by 1000 and rounded, should give that fork's <code>ev</code>: this recipe reproduces the game's own swarm code (<code>spawn</code>, <code>initDots</code> and <code>stepDots</code> in <code>js/game.js</code>) run outside the browser, has not yet been tested against a real export, and does not apply to simulated runs.</p><!--FIELDS:END--></div></details>
   </section>
+
 </div>
 
 <script src="js/core.js"></script>
@@ -441,6 +494,7 @@ if __name__ == "__main__":
 <script src="js/maker.js"></script>
 <script src="js/art.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/science.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/game.js"></script>
 <script src="js/page.js"></script>

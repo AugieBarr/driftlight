@@ -729,6 +729,7 @@ function titleHTML(){
     '<ol class="m-steps" aria-label="How to play">' + step('watch', 1, 'WATCH', 'the lights') + step('go', 2, 'TURN', 'the way they drift') + step('catch', 3, 'CATCH', 'more by being right, and fast') + '</ol>' +
     '<button type="button" class="m-menulink m-howlink" data-act="open" data-panel="how">HOW TO PLAY</button>' +
     '<button type="button" class="m-menulink" data-act="fullmenu">MENU</button></div>' +
+    ((DL.science && DL.science.html) ? '<button type="button" class="m-scilink" data-act="open" data-panel="science">WHAT IS THIS? THE SCIENCE</button>' : '') +
     '<div class="m-title-gap" aria-hidden="true"><p class="m-cap" hidden></p></div>' +
     '<div class="m-title-low"><button type="button" class="btn primary m-play" data-act="play" data-mode="walk" data-primary>PLAY</button>' + stripHTML() + '</div></div>';
 }
@@ -802,7 +803,7 @@ function hubHTML(){
   let rows = m.missions.map(a => missionRow(a)).join('');
   if(!rows) rows = '<li class="m-mis m-mis-none"><span class="m-mis-t">Every mission is done. The valley is yours.</span></li>';
   else if(m.missions.some(x => !x)) rows += '<li class="m-mis m-mis-none"><span class="m-mis-t">Every other mission is done.</span></li>';
-  const race = raceHTML(), nav = [['how', 'HOW TO<span class="m-xs-hide"> PLAY</span>'], ['codex', 'CODEX'], ['wardrobe', 'WARDROBE'], ['stats', 'STATS'], ['settings', 'SETTINGS'], ['data', '<span class="m-wide">YOUR </span>DATA']]
+  const race = raceHTML(), nav = [['how', 'HOW TO<span class="m-xs-hide"> PLAY</span>'], ['science', '<span class="m-wide">THE </span>SCIENCE'], ['codex', 'CODEX'], ['wardrobe', 'WARDROBE'], ['stats', 'STATS'], ['settings', 'SETTINGS'], ['data', '<span class="m-wide">YOUR </span>DATA']].filter(x => x[0] !== 'science' || (DL.science && DL.science.html))
     .map(x => '<button type="button" class="btn small m-navb" data-act="open" data-panel="' + x[0] + '">' + x[1] + '</button>').join('');
   return '<div class="m-screen m-hub">' +
     '<div class="m-top"><div class="m-brand"><h1 class="m-logo">DRIFTLIGHT</h1></div>' + rankBlock(m) + '</div>' +
@@ -858,8 +859,8 @@ function poolHTML(L){
   if(!rd) return L.out ? '<div class="m-pool m-pool-none">This walk is left out of your reading.</div>' : '';
   const c = creatures()[rd.beast];
   return '<div class="m-pool' + (rd.firm ? ' m-pool-firm' : '') + '" style="' + tierVars(rd.beast) + '">' +
-    '<span class="m-pool-t">' + (rd.firm ? 'Your settled reading: ' : '<span class="m-wide">Your reading so far: </span><span class="m-narrow">So far: </span>') + '<b>' + E(c.name) + '</b></span>' + tierChip(rd.beast) + walksMeter(rd.walks) +
-    '<span class="m-pool-x">' + (rd.firm ? 'It rests on your last five walks.' : 'Not settled yet. It can change until you have five walks.') + (L.out ? ' This walk is left out.' : '') + '</span></div>';
+    '<span class="m-pool-t">' + (rd.firm ? 'Your five-walk reading: ' : '<span class="m-wide">Your reading so far: </span><span class="m-narrow">So far: </span>') + '<b>' + E(c.name) + '</b></span>' + tierChip(rd.beast) + walksMeter(rd.walks) +
+    '<span class="m-pool-x">' + (rd.firm ? 'It rests on your last five walks.' : 'Still taking shape. It can change until you have five walks.') + (L.out ? ' This walk is left out.' : '') + '</span></div>';
 }
 /* 2.3: leave this run out of the reading and the dataset, or put it back */
 function leaveHTML(L){
@@ -1163,19 +1164,20 @@ function dataHTML(){
     '<button type="button" class="btn small" data-act="reset">RESET ALL PROGRESS</button></div>' + copyBox() +
     '<p class="m-note">' + (model ? '' : 'Your model appears after your first finished Long Walk. ') + 'Clearing and resetting cannot be undone.</p>';
   /* what the record is good for, and where the page explains more (only when the page has that section) */
-  let guide = false; try{ guide = !!document.getElementById('dataset'); }catch(e){ guide = false; }
+  let guide = false; try{ guide = !!(DL.science && DL.science.html); }catch(e){ guide = false; }
   const uses = '<h3 class="m-sub">WHAT YOU CAN DO WITH IT</h3><ul class="m-uses">' +
     '<li>Fit your own model outside the game, with error bars.</li>' +
     '<li>Test yourself: rested against tired, morning against night, coffee against none. See which of your four numbers moves.</li>' +
     '<li>Swap files with a friend and compare.</li>' +
     '<li>Replay the exact swarm you saw on any fork. Every fork stores the seed that made it.</li>' +
     '<li>Train a small program to predict your next choice and time, or run an AI agent through the same forks and see how human its trade-off between speed and accuracy looks.</li></ul>' +
-    (guide ? '<p class="m-note"><a class="m-link" href="#dataset" data-act="dataset">The field guide and a starter script are further down this page.</a></p>' : '');
+    (guide ? '<p class="m-note"><button type="button" class="m-link m-linkb" data-act="open" data-panel="science" data-tab="data">The field guide and a starter script are in The Science, under Your Data.</button></p>' : '');
   const format = '<p class="m-note">The record is plain JSON Lines, ' + (perRun ? 'one line per run' : 'one line for each run and one for each fork in it') + ', and the format is described in the project\'s notes. ' +
     'This browser keeps the most recent 60 runs at most, and no more than about 2,900 forks, so copy the record out now and then if you want all of it.</p>';
   return sheet('Your dataset', status + where + recHTML() + counts + (forks != null ? milesHTML(forks) : '') + btns + runsHTML(list) + uses + format, 'm-sheet-data');
 }
-const PANELS = { how:howHTML, codex:codexHTML, wardrobe:wardrobeHTML, stats:statsHTML, settings:settingsHTML, data:dataHTML };
+function scienceHTML(){ let body = ''; try{ body = DL.science && DL.science.html ? DL.science.html() : ''; }catch(e){ body = ''; } return sheet('The science', body || '<p>The explanation could not be loaded.</p>', 'm-sheet-sci'); }
+const PANELS = { how:howHTML, codex:codexHTML, wardrobe:wardrobeHTML, stats:statsHTML, settings:settingsHTML, data:dataHTML, science:scienceHTML };
 
 function show(name){
   try{
@@ -1189,7 +1191,7 @@ function show(name){
       mount(summaryHTML(), 'summary'); fitSummary();
       if(last && last.makerNew.length && !last.makerToast){ last.makerToast = true; last.makerNew.forEach(md => toast("MAKER'S MEDAL", 'You passed the maker on ' + modeName(md) + '.', 'maker')); }
     }
-    else if(PANELS[name]){ mount(PANELS[name](), name); if(name === 'wardrobe') drawPreview(); }
+    else if(PANELS[name]){ mount(PANELS[name](), name); if(name === 'wardrobe') drawPreview(); if(name === 'science'){ try{ if(DL.science && DL.science.mounted) DL.science.mounted(elOverlay); }catch(e){} } }
     if(name === 'summary') requestFill();
   }catch(e){ try{ console.error('[driftlight] meta screen ' + name, e); }catch(_){} }
 }

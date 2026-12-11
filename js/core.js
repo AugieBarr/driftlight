@@ -106,5 +106,5 @@ DL.GUIDES = {
   HARE:     { k:13, A1:.44,  A2:.27,  tR:.33 }, FOX:   { k:13, A1:.44,  A2:.43,  tR:.33 }, SPARROW:  { k:13, A1:.44,  A2:.58,  tR:.33 }
 };
 
-DL.VERSION = '2.3';
+DL.VERSION = '2.4';
 })(window.DL = window.DL || {});

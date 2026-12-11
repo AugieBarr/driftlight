@@ -1,37 +1,48 @@
-/* Driftlight: the page below the game. The "Your dataset" section: a live count and two copy buttons. Lead-owned. */
+/* Driftlight: the page around the game. Fits the stage to the window, and runs the full-screen button. Lead-owned. */
 (function(){
 'use strict';
 const DL = window.DL; if(!DL) return;
 const $ = s => document.querySelector(s);
-const STEPS = [[60, 'a first, rough fit'], [300, 'enough to pin your four numbers fairly well'], [1000, 'enough to compare mornings with nights'], [2400, 'a serious one-person dataset']];
-function count(){
-  let n = 0; try{ n = DL.trace && DL.trace.forks ? DL.trace.forks() : 0; }catch(e){}
-  const a = $('#ds-forks'), b = $('#ds-next'), c = $('#ds-copy'); if(!a) return;
-  a.textContent = DL.fmt ? DL.fmt(n) : String(n);
-  const next = STEPS.find(s => n < s[0]);
-  if(b) b.textContent = !n ? 'One Long Walk makes the first sixty.' : next ? (next[0] - n) + ' more to ' + (DL.fmt ? DL.fmt(next[0]) : next[0]) + ': ' + next[1] + '.' : 'A serious one-person dataset. The browser holds about 2,900 forks, so copy it out and keep it safe.';
-  if(c) c.disabled = !n;
+const BASE = 880;                                   /* the width the game column is designed at */
+let pending = 0, mine = false, lastBox = '';
+/* Lay the stage out at its design width, measure how tall that makes it, then zoom it so that width and height
+   both fit the window. Zoom scales the type and the buttons with the picture, and keeps clicks where they look. */
+function fit(){
+  const st = $('#stage'); if(!st) return;
+  let vw = 0, vh = 0; try{ vw = document.documentElement.clientWidth; vh = window.innerHeight; }catch(e){}
+  if(!vw || !vh) return;
+  const canZoom = !window.CSS || !CSS.supports || CSS.supports('zoom', '1');
+  const sc = $('#screen'); if(sc){ sc.style.height = ''; sc.style.aspectRatio = ''; }
+  st.style.zoom = '1'; const w = Math.min(BASE, vw); st.style.width = w + 'px'; st.style.maxWidth = 'none';
+  let h = st.getBoundingClientRect().height; if(!h) return;
+  /* a tall narrow window (a phone held upright) has height to spare: give it to the picture, up to 1.65 times its width */
+  if(sc && vh / h > vw / w){
+    const sw = sc.clientWidth, sh = sc.clientHeight, spare = vh * (w / vw) - h, max = Math.round(sw * 1.65);
+    if(spare > 8 && sh < max){ sc.style.aspectRatio = 'auto'; sc.style.height = Math.min(max, Math.floor(sh + spare)) + 'px'; h = st.getBoundingClientRect().height; }
+  }
+  if(!canZoom){ tell(); return; }
+  let z = Math.min(vw / w, vh / h); z = Math.max(.35, Math.min(3, z));
+  st.style.zoom = String(Math.floor(z * 1000) / 1000);
+  tell();
 }
-/* Clipboard writes are only allowed inside a click. If the browser refuses, show the text selected so it can be copied by hand. */
-function copy(text, btn){
-  const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
-  const done = () => { btn.textContent = 'COPIED'; setTimeout(() => { btn.textContent = label; }, 1800); };
-  const reveal = () => {
-    let ta = btn.parentNode.querySelector('textarea.ds-fall');
-    if(!ta){ ta = document.createElement('textarea'); ta.className = 'ds-fall'; ta.readOnly = true; ta.rows = 5; ta.setAttribute('aria-label', 'Copy this text'); btn.parentNode.appendChild(ta); }
-    ta.value = text; ta.focus(); ta.select(); btn.textContent = 'SELECTED: COPY IT'; setTimeout(() => { btn.textContent = label; }, 4000);
-  };
-  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, reveal); else reveal(); }catch(e){ reveal(); }
-}
+/* the game sizes its picture from the screen box on a resize event: send one when the box has changed */
+function tell(){ const sc = $('#screen'); if(!sc) return; const k = sc.clientWidth + 'x' + sc.clientHeight; if(k === lastBox) return; lastBox = k; mine = true; try{ window.dispatchEvent(new Event('resize')); }catch(e){} mine = false; }
+function soon(){ if(mine || pending) return; pending = requestAnimationFrame(() => { pending = 0; fit(); }); }
+function fsOn(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function paintFs(){ const b = $('#fs'); if(!b) return; const on = fsOn(); b.textContent = on ? 'EXIT FULL SCREEN' : 'FULL SCREEN'; b.setAttribute('aria-pressed', String(on)); }
 function init(){
-  count();
-  const c = $('#ds-copy'), p = $('#ds-copy-py');
-  if(c) c.addEventListener('click', () => { let t = ''; try{ t = DL.trace.exportText(); }catch(e){} if(t) copy(t, c); });
-  if(p) p.addEventListener('click', () => { const pre = $('#ds-py'); if(pre) copy(pre.textContent, p); });
-  ['run:end', 'run:abort', 'data:change'].forEach(n => { try{ DL.on(n, () => setTimeout(count, 0)); }catch(e){} });
-  window.addEventListener('focus', count);
-  document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-act]'); if(t) setTimeout(count, 50); });
+  fit();
+  window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon);
+  try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit); }catch(e){}
+  setTimeout(fit, 300);
+  /* true full screen, where the browser and the host page allow it */
+  const b = $('#fs'), el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(b && ask && (document.fullscreenEnabled || document.webkitFullscreenEnabled)){
+    b.hidden = false;
+    b.addEventListener('click', () => { try{ if(fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const p = ask.call(el); if(p && p.catch) p.catch(() => {}); } }catch(e){} });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { paintFs(); soon(); }));
+  }
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-DL.page = { count };
+DL.page = { fit };
 })();

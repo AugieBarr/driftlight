@@ -78,12 +78,14 @@ Everything stays in your browser. The game makes no network requests with your p
 
 | Path | Contents |
 |---|---|
-| `index.html` | The page and the explanation under the game |
+| `index.html` | The page, and the text of the five explanation tabs |
 | `js/core.js` | Shared state, save file, events |
 | `js/model.js` | The diffusion model: prediction, fitting, simulation |
 | `js/game.js` | The task, the stages, pausing, scoring |
 | `js/trace.js` | The local run recorder |
 | `js/meta.js` | Menus, missions, ranks, the dataset screen |
+| `js/science.js` | The Science panel: tabs, diagrams, and a ten-trial copy of the lab display |
+| `js/page.js` | Fits the game to the window; the full-screen button |
 | `js/art.js`, `js/audio.js` | Pixel art and music, both generated in code |
 | `dataset/`, `env/` | Tools for exported records, and a simulation environment |
 | `dev/` | Self-test pages and the page build script |
@@ -102,6 +104,10 @@ The game was built on 10 and 11 December 2026 by one person directing Claude Cod
 - Kucina T, Wells L, Lewis I, et al. (2023). Calibration of cognitive tests to address the reliability paradox for decision-conflict tasks. *Nature Communications* 14. https://doi.org/10.1038/s41467-023-37777-2
 - Lerche V, Voss A, Nagler M (2017). How many trials are required for parameter estimation in diffusion modeling? A comparison of different optimization criteria. *Behavior Research Methods* 49:513-537. https://doi.org/10.3758/s13428-016-0740-2
 - Anwyl-Irvine A, Dalmaijer ES, Hodges N, Evershed JK (2021). Realistic precision and accuracy of online experiment platforms, web browsers, and devices. *Behavior Research Methods* 53:1407-1425. https://doi.org/10.3758/s13428-020-01501-5
+
+## Contact
+
+Questions, ideas, or places where this breaks: augiebarreirinhas7@gmail.com
 
 ## Licence
 
